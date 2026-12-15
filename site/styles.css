@@ -517,3 +517,46 @@ html.intro .orbit-mark.power-on::after { animation: dot-power-on .95s ease-out f
   100% { opacity: 1;   box-shadow: 0 0 12px var(--amber);         filter: brightness(1); }
 }
 
+
+/* ---------- Projects page (projects.html) ---------- */
+.page-hero { min-height: auto; padding: 160px clamp(20px, 5vw, 48px) 96px; }
+.page-hero .eyebrow { margin-bottom: 14px; }
+.project-index {
+  list-style: none; margin: 56px auto 0; padding: 0; width: 100%; max-width: var(--max);
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; text-align: left;
+}
+.project-index a {
+  display: grid; gap: 6px; height: 100%; padding: 22px 24px;
+  border: 1px solid var(--line); border-radius: 4px; background: var(--bg-raised); color: var(--text);
+  transition: border-color .2s, transform .2s;
+}
+.project-index a:hover { border-color: var(--cyan); transform: translateY(-2px); color: var(--text); }
+.project-index strong { font-size: 1.15rem; letter-spacing: .04em; }
+.pi-kind, .pi-state { font-family: var(--mono); font-size: .66rem; letter-spacing: .12em; text-transform: uppercase; color: var(--amber); }
+.pi-state { color: var(--muted); margin-top: 8px; }
+.pi-desc { color: #a9bfc6; font-size: .92rem; }
+.case h3 .cmd { font-size: .8rem; margin-left: 10px; padding: 2px 8px; border: 1px solid var(--line); border-radius: 3px; vertical-align: middle; }
+.actions { display: flex; flex-wrap: wrap; gap: 14px; margin: 0 0 32px; }
+.btn {
+  display: inline-block; padding: 9px 18px; border: 1px solid var(--cyan); border-radius: 3px;
+  font-family: var(--mono); font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; color: var(--cyan);
+}
+.btn:hover { background: var(--cyan); color: var(--bg); }
+.btn.ghost { border-color: var(--line); color: var(--muted); }
+.btn.ghost:hover { border-color: var(--amber); background: none; color: var(--amber); }
+.code.bridge { margin: 0 0 40px; }
+.code.bridge figcaption { max-width: none; }
+.code.bridge .terminal { font-size: .76rem; line-height: 1.6; }
+.why { margin-top: 56px; }
+.why .sub, .method .sub { font-family: var(--mono); font-weight: 400; font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: var(--amber); }
+.why > p { margin: 0 0 20px; }
+.diagram .hl { fill: var(--cyan); font-size: 13px; }
+#th-architecture .diagram.wide { margin-bottom: 40px; }
+.timeline.day > li { padding-bottom: 32px; }
+.timeline.day .problem { color: #a9bfc6; }
+.chips .tag { margin-left: 6px; color: var(--muted); font-size: .68rem; }
+.toolkit .note { margin: 14px 0 0; font-size: .85rem; }
+.steps.quick { margin-top: 40px; }
+#th-install .actions { margin: 40px 0 0; }
+.actions.more { margin: 8px 0 0; }
+#treehouse > .case { border-top: 0; padding-top: 0; }

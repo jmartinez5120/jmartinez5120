@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Projects · John R. Martinez</title>
+  <meta name="description" content="Personal and open-source projects by John R. Martinez, starting with Treehouse: mission control for AI coding agents across git worktrees.">
+  <meta name="theme-color" content="#0b0d10">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css?v=22">
+</head>
+<body class="subpage">
+
+<nav class="nav" aria-label="Sections">
+  <a class="brand" href="./" aria-label="Liminal Orbit home">
+    <svg class="orbit" viewBox="0 0 120 120" aria-hidden="true">
+      <circle class="ring" cx="60" cy="60" r="50"/>
+      <circle class="dot" cx="60" cy="10" r="11"/>
+    </svg>
+    Liminal Orbit
+  </a>
+  <ul class="rail">
+    <li class="rail-track" aria-hidden="true"><span class="rail-dot"></span></li>
+    <li><a href="#top">Projects</a></li>
+    <li><a href="#treehouse">Treehouse</a></li>
+    <li><a href="#th-architecture">Architecture</a></li>
+    <li><a href="#th-day">Day to Day</a></li>
+    <li><a href="#th-features">Features</a></li>
+    <li><a href="#th-install">Install</a></li>
+  </ul>
+</nav>
+
+<header class="hero page-hero" id="top">
+  <p class="eyebrow">// personal_and_open_source</p>
+  <h1>Projects</h1>
+  <p class="statement">Tools I build for my own work and give away. Most of them start as something I need on a Tuesday afternoon.</p>
+
+  <ul class="project-index">
+    <li>
+      <a href="#treehouse">
+        <span class="pi-kind">Open source · Go</span>
+        <strong>Treehouse</strong>
+        <span class="pi-desc">Mission control for AI coding agents across git worktrees.</span>
+        <span class="pi-state"><span class="glow-dot" aria-hidden="true"></span> active</span>
+      </a>
+    </li>
+    <li>
+      <a href="./#projects">
+        <span class="pi-kind">Personal · Go · Rust</span>
+        <strong>TapeRoom</strong>
+        <span class="pi-desc">End-to-end encrypted chat for market participants.</span>
+        <span class="pi-state">case study →</span>
+      </a>
+    </li>
+    <li>
+      <a href="./#projects">
+        <span class="pi-kind">Personal · Java</span>
+        <strong>Quartermaster</strong>
+        <span class="pi-desc">Supply chain dependency graph and cascade risk.</span>
+        <span class="pi-state">case study →</span>
+      </a>
+    </li>
+  </ul>
+</header>
+
+<main>
+
+  <!-- ============ Treehouse: overview ============ -->
+  <section id="treehouse">
+    <article class="case">
+      <header>
+        <p class="class">Developer Tooling · AI Agent Orchestration</p>
+        <h3>Treehouse <code class="cmd">th</code></h3>
+        <p class="state">Open source · Go 1.24 · macOS &amp; Linux</p>
+      </header>
+      <p class="overview">A terminal app for running AI coding agents in parallel, <strong>one git worktree each</strong>, across all your repositories, and watching every one of them from a single screen: what each agent is doing, which one is waiting on you, and where its PR and CI stand.</p>
+
+      <p class="actions">
+        <a class="btn" href="https://github.com/jmartinez5120/treehouse" rel="noopener">View on GitHub →</a>
+        <a class="btn ghost" href="#th-install">Install</a>
+      </p>
+
+      <figure class="code bridge">
+        <figcaption><span>th · the bridge</span><span>4 worktrees · 3 repos</span></figcaption>
+<pre class="terminal"><code><span class="s">STATE        REPO / BRANCH                 AGENT          PR          CHECKS   ↑↓</span>
+<span class="t">◈ WAITING</span>    api / feat/rate-limits        claude · opus  #142 draft  <span class="k">✓</span> 12/12  ↑3
+             <span class="s">└ wants to run: go test ./internal/limiter/...   ⏎ a to answer</span>
+<span class="k">● WORKING</span>    web / fix/session-refresh     codex          #88         <span class="t">◷</span> 4/9    ↑1 ↓2
+             <span class="s">└ edit  src/auth/refresh.ts  +18 −6</span>
+<span class="k">● WORKING</span>    api / spike/redis-streams     claude · sonnet  —         —        ↑7
+             <span class="s">└ ⑂ new branch spike/redis-streams-bench   ↳ 1 sub-worktree</span>
+<span class="s">○ IDLE</span>       infra / chore/helm-bump       shell          #31         <span class="t">✗</span> 1 failed  <span class="t">⚠ conflicts: values.yaml</span></code></pre>
+      </figure>
+
+      <dl class="facts">
+        <div><dt>Problem</dt><dd>Agents edit files, run tests, switch branches and install packages. Two in one checkout trip over each other. One worktree per agent fixes that, but with five agents in five folders across three repos you lose track of who is blocked, which PR is red and which branch conflicts with <code>main</code>.</dd></div>
+        <div><dt>Approach</dt><dd>Make worktrees the unit of work. Every lane on the Bridge is one worktree: its agent's live state, model, elapsed time, PR, checks, ahead/behind and latest activity. <strong>Anything waiting on you sorts to the top</strong>, whichever repo it's in.</dd></div>
+        <div><dt>Principle</dt><dd>Treehouse only watches. Hooks report and return; they never approve, deny or hold a tool call, so the agent's own permission prompts stay in charge. When Treehouse isn't running, the hooks do nothing.</dd></div>
+        <div><dt>No lock-in</dt><dd>It's plain <code>git worktree</code> underneath. <code>git worktree list</code> shows everything, any editor opens it, and if you remove Treehouse every worktree, branch and commit is still there.</dd></div>
+        <div><dt>Scale</dt><dd>About 16,700 lines of Go across 13 internal packages, with a render test that draws every screen at every size in every theme.</dd></div>
+        <div><dt>Stack</dt><dd>Go · Bubble Tea · Lip Gloss · Unix sockets · NDJSON · git (worktree, reflog, merge-tree) · GitHub GraphQL + REST · tmux</dd></div>
+      </dl>
+    </article>
+
+    <div class="why">
+      <h3 class="sub">Why one worktree per agent</h3>
+      <p class="muted">These come from git itself, so they hold for any editor, terminal, model or vendor.</p>
+      <div class="principles">
+        <div><h3>Real parallelism</h3><p>Three agents on three tasks at once, each in its own folder on its own branch. No queueing.</p></div>
+        <div><h3>No context-switch tax</h3><p>No <code>stash</code>, <code>checkout</code>, <code>stash pop</code>. Your own checkout stays where you left it.</p></div>
+        <div><h3>Cheap and fast</h3><p>Worktrees share one <code>.git</code> object store: seconds to create, only the working files on disk.</p></div>
+        <div><h3>Isolated builds and tests</h3><p>A test run sees one agent's changes, never another's half-done edit.</p></div>
+        <div><h3>One task, one branch, one PR</h3><p>Every change set reviews on its own, and CI results belong to exactly one task.</p></div>
+        <div><h3>Safe experiments</h3><p>Give the same task to two agents and keep the better result. Deleting the worktree throws the attempt away.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Treehouse: architecture ============ -->
+  <section id="th-architecture">
+    <p class="eyebrow">// treehouse · how_it_works</p>
+    <h2>Architecture</h2>
+    <p class="lede">Every source, whether an agent hook, a git poll or a GitHub response, becomes the same small event record, and the Bridge renders state from that stream.</p>
+
+    <figure class="diagram wide"><svg viewBox="0 0 900 290" role="img" aria-labelledby="t-th d-th"><title id="t-th">Treehouse architecture</title><desc id="d-th">Claude Code hooks run th hook, which writes one NDJSON event to a Unix socket and returns. Codex is read from its rollout files and notify hook. A git poller watches every worktree, its reflog and predicted conflicts, and a GitHub poller fetches pull requests and Actions with ETags. All of it flows into the Bridge, a Bubble Tea terminal UI, which opens agent terminals, sends desktop notifications and appends every event to a log.</desc><path d="M150,40 L320,40" class="l"/><path d="M320,40 L480,75" class="l"/><path d="M150,110 L320,110" class="l"/><path d="M320,110 L480,75" class="l"/><path d="M480,75 L630,145" class="l"/><path d="M150,180 L320,180" class="l"/><path d="M320,180 L630,145" class="l"/><path d="M150,250 L320,250" class="l"/><path d="M320,250 L630,145" class="l"/><path d="M630,145 L760,60" class="l"/><path d="M630,145 L760,145" class="l"/><path d="M630,145 L760,230" class="l dash"/><path d="M760,60 C760,4 190,4 150,40" class="l dash"/><circle cx="150" cy="40" r="6" class="n"/><circle cx="150" cy="110" r="6" class="n"/><circle cx="150" cy="180" r="6" class="n"/><circle cx="150" cy="250" r="6" class="n"/><circle cx="320" cy="40" r="6" class="n"/><circle cx="320" cy="110" r="6" class="n"/><circle cx="320" cy="180" r="6" class="n"/><circle cx="320" cy="250" r="6" class="n"/><circle cx="480" cy="75" r="6" class="n"/><rect x="608" y="131" width="44" height="28" rx="3" class="n"/><text x="630" y="148.5" text-anchor="middle" class="hl">th</text><circle cx="760" cy="60" r="6" class="n"/><circle cx="760" cy="145" r="6" class="n"/><g class="db" transform="translate(760,230)"><path d="M-8,-7 V7 A8,3 0 0 0 8,7 V-7 Z" class="n"/><ellipse cx="0" cy="-7" rx="8" ry="3" class="n"/><path d="M-8,0 A8,3 0 0 0 8,0" class="n" fill="none"/></g><text x="136" y="38" text-anchor="end">claude code</text><text x="136" y="52" text-anchor="end">hooks</text><text x="136" y="108" text-anchor="end">codex</text><text x="136" y="122" text-anchor="end">rollouts · notify</text><text x="136" y="178" text-anchor="end">git worktrees</text><text x="136" y="192" text-anchor="end">reflog · merge-tree</text><text x="136" y="248" text-anchor="end">github</text><text x="136" y="262" text-anchor="end">gh token</text><text x="320" y="62" text-anchor="middle">th hook</text><text x="320" y="94" text-anchor="middle">session reader</text><text x="320" y="204" text-anchor="middle">git poller · 5s</text><text x="320" y="274" text-anchor="middle">graphql + rest · etag</text><text x="480" y="58" text-anchor="middle">~/.th/th.sock</text><text x="480" y="99" text-anchor="middle">ndjson events</text><text x="630" y="182" text-anchor="middle">the bridge · tui</text><text x="630" y="196" text-anchor="middle">bubble tea</text><text x="774" y="58" text-anchor="start">terminals · tmux</text><text x="774" y="72" text-anchor="start">themed per worktree</text><text x="774" y="143" text-anchor="start">desktop notify</text><text x="774" y="157" text-anchor="start">◈ waiting on you</text><text x="774" y="228" text-anchor="start">events.ndjson</text><text x="774" y="242" text-anchor="start">append-only log</text><text x="455" y="10" text-anchor="middle">launch · message · resume</text><circle r="3.6" class="d" opacity="0"><animateMotion dur="10s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.020;0.090;1" path="M150,40 L320,40"/><animate attributeName="opacity" dur="10s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.020;0.090"/></circle><circle r="3.6" class="d" opacity="0"><animateMotion dur="10s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.090;0.160;1" path="M320,40 L480,75"/><animate attributeName="opacity" dur="10s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.090;0.160"/></circle><circle r="3.6" class="d" opacity="0"><animateMotion dur="10s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.160;0.240;1" path="M480,75 L630,145"/><animate attributeName="opacity" dur="10s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.160;0.240"/></circle><circle r="3.6" class="d" opacity="0"><animateMotion dur="10s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.240;0.310;1" path="M630,145 L760,145"/><animate attributeName="opacity" dur="10s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.240;0.310"/></circle><circle r="3.6" class="d" opacity="0"><animateMotion dur="10s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.300;0.370;1" path="M150,110 L320,110"/><animate attributeName="opacity" dur="10s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.300;0.370"/></circle><circle r="3.6" class="d" opacity="0"><animateMotion dur="10s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.370;0.440;1" path="M320,110 L480,75"/><animate attributeName="opacity" dur="10s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.370;0.440"/></circle><circle r="3.6" class="d" opacity="0"><animateMotion dur="10s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.440;0.520;1" path="M480,75 L630,145"/><animate attributeName="opacity" dur="10s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.440;0.520"/></circle><circle r="3.6" class="d" opacity="0"><animateMotion dur="10s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.500;0.570;1" path="M150,180 L320,180"/><animate attributeName="opacity" dur="10s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.500;0.570"/></circle><circle r="3.6" class="d" opacity="0"><animateMotion dur="10s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.570;0.650;1" path="M320,180 L630,145"/><animate attributeName="opacity" dur="10s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.570;0.650"/></circle><circle r="3.6" class="d" opacity="0"><animateMotion dur="10s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.640;0.710;1" path="M150,250 L320,250"/><animate attributeName="opacity" dur="10s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.640;0.710"/></circle><circle r="3.6" class="d" opacity="0"><animateMotion dur="10s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.710;0.790;1" path="M320,250 L630,145"/><animate attributeName="opacity" dur="10s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.710;0.790"/></circle><circle r="3.6" class="d" opacity="0"><animateMotion dur="10s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.790;0.860;1" path="M630,145 L760,230"/><animate attributeName="opacity" dur="10s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.790;0.860"/></circle><circle r="3.6" class="d" opacity="0"><animateMotion dur="10s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.840;0.920;1" path="M630,145 L760,60"/><animate attributeName="opacity" dur="10s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.840;0.920"/></circle></svg></figure>
+
+    <div class="patterns">
+      <article class="pattern">
+        <div><h3>One event type</h3><p class="where">internal/event</p></div>
+        <dl>
+          <div><dt>Constraint</dt><dd>Claude Code, Codex, git and GitHub all report differently, and the UI shouldn't care which one spoke.</dd></div>
+          <div><dt>Decision</dt><dd>A single <code>Event</code> record (time, worktree, provider, session, kind, tool, detail, state) carried as NDJSON. Every source is just a producer.</dd></div>
+          <div><dt>Trade-off</dt><dd>Some fields are empty for some sources, in exchange for a UI and log that need no per-agent code paths.</dd></div>
+        </dl>
+      </article>
+      <article class="pattern">
+        <div><h3>Hooks that never block</h3><p class="where">internal/hook · internal/server</p></div>
+        <dl>
+          <div><dt>Constraint</dt><dd>A hook sits in the agent's hot path. If it is slow, or if Treehouse is down, the agent must not notice.</dd></div>
+          <div><dt>Decision</dt><dd><code>th hook</code> dials <code>~/.th/th.sock</code> with a 500 ms timeout, writes one line and returns. Hooks are written into the worktree's <code>.claude/settings.local.json</code> and kept out of git via <code>.git/info/exclude</code>.</dd></div>
+          <div><dt>Trade-off</dt><dd>Observation only: Treehouse can tell you an agent is waiting, but answering stays in the agent's own prompt.</dd></div>
+        </dl>
+      </article>
+      <article class="pattern">
+        <div><h3>Polling that respects limits</h3><p class="where">internal/gh · internal/git</p></div>
+        <dl>
+          <div><dt>Constraint</dt><dd>Many repos × PRs × Actions runs, polled all day, against a 5,000 request/hour GitHub budget.</dd></div>
+          <div><dt>Decision</dt><dd>PRs over GraphQL, Actions over REST with <code>If-None-Match</code> ETags, so an unchanged poll is a free 304. Git is polled every few seconds and right after an agent edits; remotes every 90 s.</dd></div>
+          <div><dt>Trade-off</dt><dd>State is seconds stale instead of push-instant, with no webhooks or server to run.</dd></div>
+        </dl>
+      </article>
+      <article class="pattern">
+        <div><h3>Conflicts before the merge</h3><p class="where">internal/git</p></div>
+        <dl>
+          <div><dt>Constraint</dt><dd>You learn about a conflict when you merge, which is the worst moment, after the agent has moved on.</dd></div>
+          <div><dt>Decision</dt><dd><code>git merge-tree --write-tree</code> predicts the merge against the base branch in memory, with no checkout touched, and names the conflicting files on the lane.</dd></div>
+          <div><dt>Trade-off</dt><dd>Requires git 2.38+, a fair price for a warning that arrives hours early.</dd></div>
+        </dl>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ Treehouse: day to day ============ -->
+  <section id="th-day">
+    <p class="eyebrow">// treehouse · a_day_with_agents</p>
+    <h2>How It Helps, Day to Day</h2>
+    <p class="lede">AI coding changes the job from typing code to running a small team: handing out tasks, unblocking, reviewing and merging. Here is a normal day.</p>
+
+    <ol class="timeline day">
+      <li>
+        <p class="when">08:30 · Morning check-in</p>
+        <h3>One screen instead of ten tabs</h3>
+        <p class="problem">Run <code>th</code> from anywhere. Every worktree in every repo shows its state from overnight: which PR went green, which CI run failed, and which branch now conflicts with <code>main</code> after yesterday's merges.</p>
+      </li>
+      <li>
+        <p class="when">09:00 · Fan out</p>
+        <h3>Three tasks, three agents, one minute</h3>
+        <p class="problem">Press <code>n</code>, pick the repo, name the branch, choose Claude Code, Codex or a shell, and type the first task. Treehouse validates the branch name, runs <code>.th/setup.sh</code>, copies <code>.env*</code>, assigns the worktree a terminal theme and starts the agent. Repeat twice. My own checkout never moves.</p>
+      </li>
+      <li>
+        <p class="when">10:15 · Unblock</p>
+        <h3>Waiting agents come to you</h3>
+        <p class="problem">An agent asks to run a migration. Its lane turns <code>◈ WAITING</code>, jumps to the top and fires a desktop notification. <code>⏎ a</code> attaches to it, I answer, and it's working again in seconds instead of idling for the half hour I'd have spent not noticing.</p>
+      </li>
+      <li>
+        <p class="when">11:40 · Interrupt</p>
+        <h3>Hotfixes don't wait for agents</h3>
+        <p class="problem">A production bug comes in. A fresh worktree off <code>main</code> takes seconds, the fix ships, and the three long-running agents never stop. The themed window colors tell me at a glance which terminal is the hotfix.</p>
+      </li>
+      <li>
+        <p class="when">13:30 · CI goes red</p>
+        <h3>Hand the failure straight back</h3>
+        <p class="problem">A check fails on one PR. Press <code>h</code> and Treehouse hands the failing job's log to that worktree's agent as its next task. <code>R</code> re-runs failed jobs, and the CI view shows whether that workflow has been flaky on the base branch lately.</p>
+      </li>
+      <li>
+        <p class="when">15:00 · Before the merge</p>
+        <h3>Conflict radar</h3>
+        <p class="problem">A lane shows <code>⚠ conflicts</code> before anyone opens the PR. <code>r</code> rebases onto base, or <code>h</code> gives the conflict to the agent to resolve. Branches the agents made on their own show up nested under their worktree with <code>⑂</code> and <code>↳</code>, credited to the agent that made them.</p>
+      </li>
+      <li>
+        <p class="when">16:30 · Review</p>
+        <h3>One PR per task</h3>
+        <p class="problem">The PRs view lists every open PR with its review state. <code>d</code> for the diff, <code>c</code> to check one out into its own worktree, <code>p</code> to push and open a PR in one key. Each change set is small and belongs to exactly one task.</p>
+      </li>
+      <li>
+        <p class="when">18:00 · Wind down</p>
+        <h3>Pick up exactly where you left off</h3>
+        <p class="problem">Merged worktrees are cleaned up, or kept, as configured. Tomorrow, <code>⏎</code> on a lane lists its last Claude Code and Codex sessions (id, model, age and first prompt, including sessions from before Treehouse) and <code>c</code> resumes the latest one.</p>
+      </li>
+    </ol>
+
+    <div class="method">
+      <h3 class="sub">What actually changes</h3>
+      <ol class="steps">
+        <li><h4>Less idle time</h4><p>Agents waiting on a permission prompt get answered in seconds, not whenever you happen to look.</p></li>
+        <li><h4>Less context switching</h4><p>No stashing, no branch juggling, and no wondering which terminal is which.</p></li>
+        <li><h4>Earlier signals</h4><p>Red CI and predicted conflicts show up on the lane, before they cost a merge.</p></li>
+        <li><h4>Smaller reviews</h4><p>One task, one branch, one PR, so every change is reviewable on its own.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ Treehouse: features ============ -->
+  <section id="th-features">
+    <p class="eyebrow">// treehouse · features</p>
+    <h2>Features</h2>
+
+    <div class="principles">
+      <div><h3>The Bridge</h3><p>Every worktree of every repo in one list, sortable by activity, name, state or repo and filterable with <code>/</code>.</p></div>
+      <div><h3>Live agent state</h3><p><code>● WORKING</code> · <code>◈ WAITING</code> · <code>○ IDLE</code> · <code>■ ERROR</code>, straight from the agent's hooks. Status is never shown by color alone.</p></div>
+      <div><h3>One-key worktrees</h3><p><code>n</code> → repo → branch → agent → first task. Setup script and <code>.env*</code> files handled.</p></div>
+      <div><h3>The worktree menu</h3><p>Attach, message, stop, resume, open a new terminal with any installed AI CLI, editor, Finder, PR, rebase, merge or delete.</p></div>
+      <div><h3>Session resume</h3><p>Reads Claude Code's and Codex's own session files, so history from before Treehouse counts too.</p></div>
+      <div><h3>Branches agents make</h3><p>Tracked from each worktree's reflog and the agent's own commands; sub-worktrees nest under their parent.</p></div>
+      <div><h3>GitHub, built in</h3><p>PRs, reviews, checks and Actions runs. Check out PRs, request reviews, re-run failed jobs and spot flaky workflows.</p></div>
+      <div><h3>Usage and cost</h3><p>Tokens, cost and context window per Claude session, read from its transcripts, with per-model pricing you can override.</p></div>
+      <div><h3>A theme per worktree</h3><p>34 terminal themes, handed out least-used first, so neighboring windows never look alike.</p></div>
+    </div>
+
+    <div class="toolkit">
+      <h3>Agents it launches</h3>
+      <ul class="chips">
+        <li>Claude Code <span class="tag">live state · activity · cost · resume</span></li>
+        <li>Codex <span class="tag">live state · activity · resume</span></li>
+        <li>Gemini CLI</li><li>GitHub Copilot CLI</li><li>Cursor Agent</li><li>opencode</li><li>Amp</li><li>Aider</li><li>Qwen Code</li><li>Goose</li><li>Crush</li><li>any shell</li>
+      </ul>
+      <p class="muted note">Git, PR, CI and conflict tracking work for every worktree, whichever agent runs in it, or none.</p>
+    </div>
+
+    <div class="toolkit">
+      <h3>Terminals it opens</h3>
+      <ul class="chips">
+        <li>Terminal.app</li><li>iTerm2</li><li>Ghostty</li><li>WezTerm</li><li>kitty</li><li>Alacritty</li><li>tmux windows or splits</li><li>GNOME Terminal</li><li>Konsole</li><li>xterm</li><li>any, via a command template</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ Treehouse: install ============ -->
+  <section id="th-install">
+    <p class="eyebrow">// treehouse · get_started</p>
+    <h2>Install</h2>
+    <p class="lede">Needs Go 1.24+ and git 2.38+. tmux and a signed-in GitHub CLI are recommended.</p>
+
+    <figure class="code">
+      <figcaption><span>shell</span><span>macOS · linux</span></figcaption>
+<pre class="terminal"><code><span class="s"># install</span>
+<span class="k">go install</span> github.com/jmartinez5120/treehouse/cmd/th@latest
+
+<span class="s"># inside a repo: add it and open the Bridge</span>
+<span class="k">cd</span> ~/code/my-repo &amp;&amp; <span class="t">th</span>
+
+<span class="s"># optional: also see Claude sessions you start yourself</span>
+<span class="t">th</span> install-hooks --global</code></pre>
+    </figure>
+
+    <ol class="steps quick">
+      <li><h4>Add repos</h4><p>Press <code>a</code>, point at your projects folder, <code>space</code> to add one or <code>A</code> for all.</p></li>
+      <li><h4>New worktree</h4><p>Press <code>n</code>: pick the repo, name the branch, choose the agent.</p></li>
+      <li><h4>Watch the Bridge</h4><p>When a lane turns <code>◈ WAITING</code>, press <code>⏎</code> then <code>a</code> to answer.</p></li>
+      <li><h4>Ship</h4><p><code>p</code> pushes and opens the PR; <code>r</code> / <code>m</code> rebase or merge base in.</p></li>
+    </ol>
+
+    <p class="actions">
+      <a class="btn" href="https://github.com/jmartinez5120/treehouse" rel="noopener">Source, docs and full keymap on GitHub →</a>
+    </p>
+  </section>
+
+</main>
+
+<footer>
+  <svg class="orbit" viewBox="0 0 120 120" aria-hidden="true">
+    <circle class="ring" cx="60" cy="60" r="50"/>
+    <circle class="dot" cx="60" cy="10" r="8"/>
+  </svg>
+  <div class="links">
+    <a href="./">Home</a>
+    <a href="https://github.com/jmartinez5120" rel="noopener">GitHub</a>
+    <a href="https://www.linkedin.com/in/john-martinez-10aba346" rel="noopener">LinkedIn</a>
+    <a href="resume.pdf">Résumé</a>
+  </div>
+  <small>© <span id="year"></span> John R. Martinez</small>
+</footer>
+
+<script src="main.js"></script>
+</body>
+</html>
