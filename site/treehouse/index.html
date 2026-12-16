@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap">
-  <link rel="stylesheet" href="treehouse.css?v=2">
+  <link rel="stylesheet" href="treehouse.css?v=6">
 </head>
 <body>
 
@@ -31,7 +31,7 @@
     <a href="#agents"><kbd>4</kbd> Agents</a>
     <a href="#install"><kbd>5</kbd> Install</a>
   </nav>
-  <span class="tb-status"><span class="c-approve">◈</span> 1 waiting on you <span class="sep">·</span> <span class="c-ok">✓</span> gh</span>
+  <span class="tb-status"><span class="c-err">◈</span> 1 waiting on you <span class="sep">·</span> <span class="c-ok">✓</span> gh</span>
   <a class="tb-gh" href="https://github.com/jmartinez5120/treehouse" rel="noopener">GitHub</a>
 </header>
 
@@ -58,8 +58,20 @@
       <p class="works-with">Works with Claude Code, Codex, Gemini CLI, Copilot CLI, Cursor, Aider and five more · macOS and Linux · open source</p>
     </div>
 
-    <figure class="hero-shot">
-      <img src="assets/screen-bridge.svg" alt="The Treehouse Bridge: a worktree list with each agent's state, the selected agent's live activity, and git and GitHub status for its branch" width="1316" height="772">
+    <figure class="hero-shot bridge-live">
+      <div class="bw">
+        <div class="bw-bar" aria-hidden="true"><i></i><i></i><i></i><span>th — Bridge</span></div>
+        <div class="bw-scroll">
+          <div class="bs" id="bridge-screen" role="img" aria-label="The Treehouse Bridge, live: an agent reads, edits and tests code, stops to wait for permission, is answered, then commits and pushes while CI checks pass. Worktree lanes, token use, cost and GitHub events update as it works.">
+            <div class="l bs-top"></div>
+            <div class="tp bs-wt"><div class="ptitle">WORKTREES <span class="c-dim">(4)</span></div><div class="pbody"></div></div>
+            <div class="tp bs-agent"><div class="ptitle"></div><div class="pbody"></div></div>
+            <div class="tp bs-git"><div class="ptitle">GIT — GITHUB</div><div class="pbody"></div></div>
+            <div class="l bs-ev"></div>
+            <div class="l bs-keys"><span><b>n</b> new worktree</span> <span data-k="a"><b>a</b> add repo</span> <span><b>O</b> repos</span> <span data-k="enter"><b>⏎</b> actions</span> <span><b>i</b> message</span> <span><b>r</b> rebase</span> <span><b>p</b> open PR</span> <span><b>m</b> merge</span> <span><b>x</b> kill agent</span> <span><b>/</b> filter</span> <span><b>M</b> selec…</span> <span><b>t</b> theme: <i data-theme-name>spectrum</i></span><span class="mode">NORMAL</span></div>
+          </div>
+        </div>
+      </div>
     </figure>
   </section>
 
@@ -97,7 +109,7 @@
         </div>
         <ul class="legend">
           <li><span class="c-ok">● WORKING</span> the agent is running a turn</li>
-          <li><span class="c-approve">◈ WAITING</span> it needs your answer</li>
+          <li><span class="c-err">◈ WAITING</span> it needs your answer</li>
           <li><span class="c-dim">○ IDLE</span> the turn is done, ready for more</li>
           <li><span class="c-err">■ ERROR</span> it stopped and needs a look</li>
         </ul>
@@ -185,7 +197,7 @@
     <ol class="steps">
       <li><kbd>a</kbd> Point Treehouse at your projects folder and add repositories.</li>
       <li><kbd>n</kbd> Create a worktree: pick the repo, name the branch, choose the agent.</li>
-      <li><kbd>⏎</kbd> <kbd>a</kbd> When a lane turns <span class="c-approve">◈ WAITING</span>, answer it.</li>
+      <li><kbd>⏎</kbd> <kbd>a</kbd> When a lane turns <span class="c-err">◈ WAITING</span>, answer it.</li>
       <li><kbd>p</kbd> Push and open the PR when the work is done.</li>
     </ol>
   </section>
@@ -211,6 +223,7 @@
   <span class="mode">NORMAL</span>
 </div>
 
-<script src="treehouse.js?v=2"></script>
+<script src="treehouse.js?v=4"></script>
+<script src="bridge.js?v=3"></script>
 </body>
 </html>
