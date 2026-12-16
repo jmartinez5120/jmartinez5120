@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en" data-theme="spectrum">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Treehouse · mission control for AI coding agents</title>
+  <meta name="description" content="Treehouse (th) is a terminal app for running AI coding agents in parallel, one git worktree each, across all your repositories, and watching every one of them from a single screen.">
+  <meta name="theme-color" content="#0E0F13">
+  <meta property="og:title" content="Treehouse · mission control for AI coding agents">
+  <meta property="og:description" content="Run a fleet of AI coding agents in parallel git worktrees, across every repository, and see all of them at once.">
+  <meta property="og:image" content="https://liminalorbit.com/treehouse/assets/social-preview.png">
+  <meta property="og:url" content="https://liminalorbit.com/treehouse/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap">
+  <link rel="stylesheet" href="treehouse.css?v=1">
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- Top bar: the TUI's own chrome -->
+<header class="topbar">
+  <a class="tb-brand" href="#top"><img src="assets/logo.svg" alt="" width="22" height="22"> Treehouse</a>
+  <nav class="tb-tabs" aria-label="Sections">
+    <a href="#why"><kbd>1</kbd> Why</a>
+    <a href="#bridge"><kbd>2</kbd> Bridge</a>
+    <a href="#features"><kbd>3</kbd> Features</a>
+    <a href="#agents"><kbd>4</kbd> Agents</a>
+    <a href="#install"><kbd>5</kbd> Install</a>
+  </nav>
+  <span class="tb-status"><span class="c-approve">◈</span> 1 waiting on you <span class="sep">·</span> <span class="c-ok">✓</span> gh</span>
+  <a class="tb-gh" href="https://github.com/jmartinez5120/treehouse" rel="noopener">GitHub</a>
+</header>
+
+<main id="main">
+
+  <!-- ============ Hero ============ -->
+  <section class="hero" id="top">
+    <div class="hero-copy">
+      <img class="hero-logo" src="assets/logo.svg" alt="Treehouse logo" width="112" height="112">
+      <p class="kicker"><span class="c-wt">◆</span> mission control for AI coding agents</p>
+      <h1 class="wordmark">TREEHOUSE</h1>
+      <p class="pitch">Run a fleet of AI coding agents in parallel git worktrees, across every repository, and see all of them on one screen.</p>
+      <div class="prompt" aria-hidden="true"><span class="c-wt">❯</span> th<span class="cursor"></span></div>
+
+      <div class="cta">
+        <div class="copy-cmd">
+          <code id="install-cmd">go install github.com/jmartinez5120/treehouse/cmd/th@latest</code>
+          <button type="button" data-copy="install-cmd">Copy</button>
+        </div>
+        <a class="btn-primary" href="https://github.com/jmartinez5120/treehouse" rel="noopener">View on GitHub</a>
+      </div>
+      <p class="works-with">Works with Claude Code, Codex, Gemini CLI, Copilot CLI, Cursor, Aider and five more · macOS and Linux · open source</p>
+    </div>
+
+    <figure class="hero-shot">
+      <img src="assets/screen-bridge.svg" alt="The Treehouse Bridge: a worktree list with each agent's state, the selected agent's live activity, and git and GitHub status for its branch" width="1316" height="772">
+    </figure>
+  </section>
+
+  <!-- ============ Why worktrees ============ -->
+  <section class="pane p-wt" id="why" aria-labelledby="why-t">
+    <h2 class="pane-title" id="why-t">WHY WORKTREES</h2>
+    <div class="split">
+      <div class="lead">
+        <p class="big">Two agents in one checkout trip over each other. One worktree each, and they can't.</p>
+        <p>An agent edits files, runs tests, switches branches and installs packages. Give each one its own <code>git worktree</code>: its own folder and branch, sharing one object store. That gives you real parallelism, isolated test runs, one PR per task, and a hotfix lane that never waits.</p>
+        <p class="catch"><span class="c-warn">⚠</span> The catch: five agents in five folders across three repos, and you lose track. Who is waiting on a permission prompt? Which PR is red? Which branch conflicts with <code>main</code>? <strong>That's what Treehouse is for.</strong></p>
+      </div>
+    </div>
+    <img class="art" src="assets/why-worktrees.svg" alt="Left: three agents in one checkout collide, with edits overwriting edits and branches switched mid-task. Right: one worktree per agent, each on its own branch with its own PR." width="1280" height="380" loading="lazy">
+  </section>
+
+  <!-- ============ The Bridge: live state ============ -->
+  <section class="pane p-agent" id="bridge" aria-labelledby="bridge-t">
+    <h2 class="pane-title" id="bridge-t">THE BRIDGE</h2>
+    <div class="split">
+      <div class="lead">
+        <p class="big">Every worktree of every repo in one list. Anything waiting on you sorts to the top.</p>
+        <p>Each lane shows its agent's state, model, elapsed time, PR, checks, ahead/behind and live activity. State comes straight from the agent's own hooks, so the moment Claude asks for permission you see it, get a desktop notification, and press <kbd>⏎</kbd> <kbd>a</kbd> to answer.</p>
+      </div>
+
+      <div class="lane-demo" aria-live="off">
+        <div class="lane" id="lane" data-state="working">
+          <div class="lane-head">
+            <span><span class="c-wt">▶</span> <span class="c-git">payments-api</span> <b>feat/oauth-pkce</b></span>
+            <span class="lane-state"></span>
+          </div>
+          <div class="lane-meta">claude-code · opus · 12m · 5 tool calls</div>
+          <div class="lane-pr">PR #412 draft · <span class="c-gh">●</span> checks 2/3 · ↑3 ↓0</div>
+          <div class="lane-act"></div>
+        </div>
+        <ul class="legend">
+          <li><span class="c-ok">● WORKING</span> the agent is running a turn</li>
+          <li><span class="c-approve">◈ WAITING</span> it needs your answer</li>
+          <li><span class="c-dim">○ IDLE</span> the turn is done, ready for more</li>
+          <li><span class="c-err">■ ERROR</span> it stopped and needs a look</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Features ============ -->
+  <section class="pane p-git" id="features" aria-labelledby="features-t">
+    <h2 class="pane-title" id="features-t">WHAT IT DOES</h2>
+
+    <div class="menu-row">
+      <div class="lead">
+        <p class="big">Press <kbd>⏎</kbd> on any lane and everything about that worktree is one key away.</p>
+        <p>Attach or start its agent, send it a message, open a new terminal with a shell or any installed AI CLI, resume an old session, open the editor or the PR, rebase, merge, or delete the worktree with or without its branch.</p>
+      </div>
+      <img class="art" src="assets/screen-menu.svg" alt="The worktree menu: agent actions, recent sessions to resume, open in a new terminal, and worktree actions, each with its key" width="1316" height="772" loading="lazy">
+    </div>
+
+    <ul class="features">
+      <li class="f-wt"><h3><kbd>n</kbd> One-key worktrees</h3><p>Pick the repo, name the branch, choose the agent, type the first task. Treehouse checks the name, runs <code>.th/setup.sh</code> and copies <code>.env*</code>.</p></li>
+      <li class="f-agent"><h3><kbd>c</kbd> Resume any session</h3><p>The last Claude Code and Codex sessions in each worktree, read from their own files, so history from before Treehouse counts too.</p></li>
+      <li class="f-git"><h3><span class="g">⑂</span> Branches agents make</h3><p>Tracked from each worktree's reflog and the agent's commands, credited to the agent, with sub-worktrees nested under their parent.</p></li>
+      <li class="f-gh"><h3><kbd>h</kbd> GitHub, built in</h3><p>PRs, reviews, checks and Actions runs. Hand a failing CI log straight to the agent, re-run failed jobs, spot flaky workflows.</p></li>
+      <li class="f-err"><h3><span class="g">⚠</span> Conflict radar</h3><p><code>git merge-tree</code> predicts conflicts with the base branch before you merge, and names the files on the lane.</p></li>
+      <li class="f-approve"><h3><kbd>T</kbd> A theme per worktree</h3><p>34 terminal themes, from Blade Runner to the Game Boy. Ten windows open, and you know at a glance which is which.</p></li>
+    </ul>
+
+    <p class="watch-only"><span class="c-wt">🛡</span> Treehouse only watches. Hooks report and return; they never approve, deny or hold a tool call, so your agent's own permission settings stay in charge. Remove Treehouse and every worktree, branch and commit is still there.</p>
+  </section>
+
+  <!-- ============ Agents ============ -->
+  <section class="pane p-gh" id="agents" aria-labelledby="agents-t">
+    <h2 class="pane-title" id="agents-t">AGENTS</h2>
+    <p class="big narrow">Anything you can run in a terminal. How much Treehouse sees depends on what the agent reports.</p>
+
+    <div class="table-wrap">
+      <table class="matrix">
+        <thead>
+          <tr><th scope="col">Agent</th><th scope="col">Launch</th><th scope="col">Live state</th><th scope="col">Activity</th><th scope="col">Tokens · cost</th><th scope="col">Resume</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Claude Code</th><td class="y">✓</td><td class="y">✓ hooks</td><td class="y">✓ every tool call</td><td class="y">✓</td><td class="y">✓</td></tr>
+          <tr><th scope="row">Codex</th><td class="y">✓</td><td class="y">✓ notify + rollouts</td><td class="y">✓</td><td class="n">—</td><td class="y">✓</td></tr>
+          <tr><th scope="row">Gemini · Copilot · Cursor · opencode · Amp · Aider · Qwen · Goose · Crush · any shell</th><td class="y">✓</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Git, PR, CI and conflict tracking work for every worktree, whichever agent runs in it, or none. New windows open in Terminal.app, iTerm2, Ghostty, WezTerm, kitty, Alacritty, tmux, or any terminal through a command template.</p>
+  </section>
+
+  <!-- ============ Themes ============ -->
+  <section class="pane p-approve" id="themes" aria-labelledby="themes-t">
+    <h2 class="pane-title" id="themes-t">THEMES</h2>
+    <div class="split">
+      <p class="big">Five UI themes. Try them here: this page uses the same tokens as the app.</p>
+      <div class="theme-picker" role="radiogroup" aria-label="Page theme">
+        <button type="button" role="radio" data-set-theme="spectrum"><i style="--s1:#4FD1C5;--s2:#B794F6;--s3:#F6AD55"></i>spectrum</button>
+        <button type="button" role="radio" data-set-theme="amber"><i style="--s1:#FFB000;--s2:#FFC94D;--s3:#8BD66B"></i>amber</button>
+        <button type="button" role="radio" data-set-theme="green"><i style="--s1:#4BE37A;--s2:#A6FFBF;--s3:#F4E76B"></i>green</button>
+        <button type="button" role="radio" data-set-theme="ice"><i style="--s1:#7FD8FF;--s2:#C8F0FF;--s3:#B9A6FF"></i>ice</button>
+        <button type="button" role="radio" data-set-theme="paper"><i style="--s1:#2A2418;--s2:#8A4B00;--s3:#1559B0"></i>paper</button>
+      </div>
+    </div>
+    <img class="art" src="assets/themes.svg" alt="A grid of the 34 terminal themes Treehouse gives worktrees: sci-fi films, AI, and developer tools" width="1298" height="540" loading="lazy">
+  </section>
+
+  <!-- ============ Install ============ -->
+  <section class="pane p-ok" id="install" aria-labelledby="install-t">
+    <h2 class="pane-title" id="install-t">INSTALL</h2>
+    <p class="big narrow">Needs Go 1.24+ and git 2.38+. tmux and a signed-in GitHub CLI are recommended.</p>
+
+    <div class="term">
+      <div class="term-bar"><span></span><span></span><span></span><b>~/code/my-repo</b></div>
+<pre><code><span class="c-dim"># install</span>
+<span class="c-wt">❯</span> go install github.com/jmartinez5120/treehouse/cmd/th@latest
+
+<span class="c-dim"># inside a repo: add it and open the Bridge</span>
+<span class="c-wt">❯</span> th
+
+<span class="c-dim"># optional: also see Claude sessions you start yourself</span>
+<span class="c-wt">❯</span> th install-hooks --global</code></pre>
+    </div>
+
+    <ol class="steps">
+      <li><kbd>a</kbd> Point Treehouse at your projects folder and add repositories.</li>
+      <li><kbd>n</kbd> Create a worktree: pick the repo, name the branch, choose the agent.</li>
+      <li><kbd>⏎</kbd> <kbd>a</kbd> When a lane turns <span class="c-approve">◈ WAITING</span>, answer it.</li>
+      <li><kbd>p</kbd> Push and open the PR when the work is done.</li>
+    </ol>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <p class="motto"><span class="c-wt">◈</span> one tree · many branches · every agent in sight <span class="c-wt">◈</span></p>
+  <p class="foot-links">
+    <a href="https://github.com/jmartinez5120/treehouse" rel="noopener">Source</a>
+    <a href="https://github.com/jmartinez5120/treehouse/blob/main/design/HANDOFF.md" rel="noopener">Design spec</a>
+    <a href="../projects.html#th-why">Why I built it</a>
+  </p>
+  <p class="by">Built by <a href="../">John R. Martinez</a></p>
+</footer>
+
+<!-- Bottom keybar: the TUI's own footer, and the keys work -->
+<div class="keybar" aria-hidden="true">
+  <span><kbd>1</kbd>–<kbd>5</kbd> sections</span>
+  <span><kbd>t</kbd> theme: <b id="theme-name">spectrum</b></span>
+  <span><kbd>g</kbd> github</span>
+  <span><kbd>y</kbd> copy install</span>
+  <span class="mode">NORMAL</span>
+</div>
+
+<script src="treehouse.js?v=1"></script>
+</body>
+</html>
