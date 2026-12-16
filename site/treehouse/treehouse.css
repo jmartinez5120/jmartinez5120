@@ -311,6 +311,9 @@ main { max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 3vw, 32px); }
 .ascii-logo .p { color: var(--warn); } .ascii-logo .m { color: color-mix(in srgb, var(--hi) 55%, var(--bg)); } .ascii-logo .h { color: var(--hi); }
 .ascii-logo .q { color: color-mix(in srgb, var(--approve) 38%, var(--bg)); }
 .ascii-logo .gd { color: color-mix(in srgb, var(--ok) 45%, var(--bg)); }
+.ascii-logo .gl { color: color-mix(in srgb, var(--ok) 62%, var(--hi)); }
+.ascii-logo .bark { opacity: .5; }
+.ascii-logo .knot { color: var(--bg); background: color-mix(in srgb, var(--gh) 30%, var(--bg)); }
 .ascii-logo .dim { opacity: .6; }
 .ascii-logo .lit { color: var(--approve); text-shadow: 0 0 8px var(--approve); }
 .ascii-logo .glow { text-shadow: 0 0 6px currentColor, 0 0 14px currentColor; }
