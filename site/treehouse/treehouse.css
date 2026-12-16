@@ -91,9 +91,14 @@ main { max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 3vw, 32px); }
 
 /* ---------- Hero ---------- */
 .hero { padding: clamp(48px, 8vw, 96px) 0 56px; }
-.hero-copy { max-width: 760px; }
-.hero-logo { width: 112px; height: 112px; margin-left: -8px; }
-.kicker { margin: 18px 0 4px; color: var(--dim); letter-spacing: .14em; font-size: 13px; font-weight: 500; }
+.hero-copy {
+  display: grid; grid-template-columns: minmax(0, 760px) minmax(0, 1fr); column-gap: 32px;
+  grid-template-areas: "text art" "cta cta" "with with";
+}
+.hero-text { grid-area: text; }
+.cta { grid-area: cta; }
+.works-with { grid-area: with; }
+.kicker { margin: 0 0 4px; color: var(--dim); letter-spacing: .14em; font-size: 13px; font-weight: 500; }
 .wordmark {
   margin: 0; font-size: clamp(3.2rem, 11vw, 7.5rem); font-weight: 800; line-height: 1; letter-spacing: .02em;
   background: var(--mark); -webkit-background-clip: text; background-clip: text; color: transparent;
@@ -209,7 +214,22 @@ main { max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 3vw, 32px); }
 .keybar .mode { margin-left: auto; padding: 0 8px; background: var(--fg); color: var(--on); font-weight: 700; }
 
 /* ---------- Responsive ---------- */
+/* ASCII logo: drawn by treehouse.js, every glyph colored with a theme token */
+.ascii-logo {
+  grid-area: art; justify-self: center; align-self: center; margin: 0;
+  font: inherit; font-size: clamp(12px, 1.5vw, 21px); line-height: 1.12; letter-spacing: 0;
+  color: var(--dim); user-select: none;
+}
+.ascii-logo .v { color: var(--agent); } .ascii-logo .w { color: var(--wt); } .ascii-logo .o { color: var(--git); }
+.ascii-logo .g { color: var(--ok); } .ascii-logo .r { color: var(--err); } .ascii-logo .y { color: var(--approve); }
+.ascii-logo .b { color: var(--gh); } .ascii-logo .d { color: var(--dim); } .ascii-logo .s { color: var(--line); }
+.ascii-logo .lit { color: var(--approve); text-shadow: 0 0 10px var(--approve); }
+.ascii-logo .glow { text-shadow: 0 0 8px currentColor, 0 0 16px currentColor; }
+[data-theme="paper"] .ascii-logo .lit, [data-theme="paper"] .ascii-logo .glow { text-shadow: none; }
+
 @media (max-width: 1000px) {
+  .hero-copy { grid-template-columns: minmax(0, 1fr); grid-template-areas: "text" "art" "cta" "with"; }
+  .ascii-logo { justify-self: start; margin-top: 28px; font-size: 13px; }
   .tb-status { display: none; }
   .tb-gh { margin-left: auto; }
   .split, .menu-row { grid-template-columns: minmax(0, 1fr); gap: 32px; }
