@@ -78,120 +78,143 @@
   }).observe(lane);
 })();
 
-// ASCII logo: the Treehouse mark drawn in text, as a full scene. Moon, stars and chimney smoke;
-// a shingled roof with a flag and attic window; a plank house with a mullioned window, flower
-// box, door and lantern; a railed deck, braces and a rope ladder; a bark trunk, roots and grass.
-// Four worktree branches grow out like a git graph, each ending in a node labeled with its
-// branch, then the nodes cycle through agent states and commits travel out along the branches.
+// ASCII logo: a real tree with a house in its crown, drawn in text. A leafy canopy lit from the
+// upper left, a forked trunk holding the deck, roots and grass. Four limbs grow out of the trunk
+// like a git graph, each ending in a hanging lantern labeled with its worktree branch; the
+// lanterns cycle through agent states while commits travel out along the limbs. Wind ripples
+// through the leaves, a leaf falls now and then, fireflies drift, the chimney smokes.
 // Every glyph's color is a theme token, so it follows the `t` key.
 (() => {
   const el = document.getElementById("ascii-logo");
   if (!el) return;
-  const W = 60, H = 32;
-  const grid = Array.from({ length: H }, () => Array.from({ length: W }, () => [" ", ""]));
-  const put = (r, c, ch, cls) => { if (r >= 0 && r < H && c >= 0 && c < W) grid[r][c] = [ch, cls]; };
-  const run = (r, c0, str, cls) => [...str].forEach((ch, i) => ch !== " " && put(r, c0 + i, ch, cls));
+  const W = 62, H = 30;
+  const base = Array.from({ length: H }, () => Array.from({ length: W }, () => [" ", ""]));
+  const put = (r, c, ch, cls) => { if (r >= 0 && r < H && c >= 0 && c < W) base[r][c] = [ch, cls]; };
+  const run = (r, c0, s, cls) => [...s].forEach((ch, i) => ch !== " " && put(r, c0 + i, ch, cls));
+  const hash = (r, c) => { let h = (r * 73856093) ^ (c * 19349663); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 
-  // Moon and flag
-  run(0, 52, "▄▀▀", "m"); run(1, 51, "▐▌", "m"); run(2, 51, "▐▌", "m"); run(3, 52, "▀▄▄", "m");
-  put(1, 29, "│", "d"); put(1, 30, "▶", "r"); put(2, 29, "│", "d");
-
-  // Roof: outline with shingles inside, an attic window, eaves
-  for (let r = 3; r <= 10; r++) {
-    const L = 29 - (r - 3), R = 30 + (r - 3);
-    for (let c = L + 1; c < R; c++) put(r, c, (c + r) % 2 ? "╱" : "╲", "q");
-    put(r, L, "╱", "y"); put(r, R, "╲", "y");
+  // ---- Canopy: a union of leafy crowns with a ragged edge
+  const crowns = [[9, 31, 5.6, 21], [7.6, 13, 4, 9.5], [7.6, 49, 4, 9.5], [3, 31, 3.4, 13], [4.6, 19, 3.8, 9.5], [4.6, 43, 3.8, 9.5], [11.6, 21, 2.4, 8], [11.6, 41, 2.4, 8], [16.3, 13.5, 1.7, 5.5], [16.3, 48.5, 1.7, 5.5]];
+  const dens = (r, c) => Math.max(...crowns.map(([br, bc, rr, rc]) => 1 - Math.hypot((r - br) / rr, (c - bc) / rc)));
+  const inHouse = (r, c) => (r <= 1 && c >= 28 && c <= 33) || r >= 1 && r <= 13 && c >= 18 && c <= 43 && (r >= 9 || Math.abs(c - 30.5) <= r - 1);
+  const LEAF = "&&&%&@&&*&%&";
+  const leaves = [];
+  for (let r = 0; r < 18; r++) for (let c = 0; c < W; c++) {
+    const d = dens(r, c), n = hash(r, c);
+    if (inHouse(r, c) || r === 18 || !(d > .16 || (d > 0 && n < d * 5.5))) continue;
+    if (r >= 14 && c > 19 && c < 43) continue;                           // keep the trunk and limbs clear
+    const shade = (r - 1) / 13 + (c - 6) / 110 + (n - .5) * .45;           // light from the upper left
+    leaves.push({ r, c, ch: LEAF[Math.floor(hash(r + 7, c) * LEAF.length)], cls: shade > .66 ? "gd" : shade > .3 ? "g" : "gl", at: hash(c, r + 3) });
   }
-  for (let r = 7; r <= 9; r++) { put(r, 27, " ", ""); put(r, 32, " ", ""); }
-  run(7, 28, "╭──╮", "o"); put(8, 28, "│", "o"); run(8, 29, "▓▓", "lit"); put(8, 31, "│", "o"); run(9, 28, "╰──╯", "o");
-  run(11, 20, "▀".repeat(20), "o");
-  // Chimney (drawn over the right slope)
-  run(3, 34, "╔═╗", "o"); for (let r = 4; r <= 6; r++) { put(r, 34, "║", "o"); put(r, 35, "▒", "r"); put(r, 36, "║", "o"); }
+  leaves.sort((a, b) => a.at - b.at);                                       // reveal order for the intro
 
-  // House: plank walls, window with flower box, door, lantern
-  for (let r = 12; r <= 17; r++) {
-    put(r, 21, "│", "o"); put(r, 38, "│", "o");
-    if (r % 2 === 0) for (let c = 22; c <= 37; c++) put(r, c, "┄", "s");
+  // ---- House in the crown: flag, shingled roof, attic window, chimney, walls, window, door, lantern
+  put(0, 30, "│", "d"); put(0, 31, "▶", "r"); put(1, 30, "│", "d");
+  for (let r = 2; r <= 8; r++) {
+    const l = 30 - (r - 2), rr = 31 + (r - 2);
+    for (let c = l + 1; c < rr; c++) put(r, c, (c + r) % 2 ? "╱" : "╲", "q");
+    put(r, l, "╱", "y"); put(r, rr, "╲", "y");
   }
-  run(12, 23, "┌──┬──┐", "o");
-  [13, 15].forEach((r) => { put(r, 23, "│", "o"); run(r, 24, "▓▓", "lit"); put(r, 26, "│", "o"); run(r, 27, "▓▓", "lit"); put(r, 29, "│", "o"); });
-  run(14, 23, "├──┼──┤", "o"); run(16, 23, "└──┴──┘", "o");
-  run(17, 23, "╘", "o"); run(17, 24, "✿", "p"); run(17, 25, "═", "o"); run(17, 26, "✿", "g"); run(17, 27, "═", "o"); run(17, 28, "✿", "p"); run(17, 29, "╛", "o");
-  run(12, 31, "╭───╮", "o");
-  for (let r = 13; r <= 17; r++) { put(r, 31, "│", "o"); for (let c = 32; c <= 34; c++) put(r, c, " ", ""); put(r, 35, "│", "o"); }
-  put(15, 34, "•", "y");
-  put(12, 39, "│", "d"); put(13, 39, "▣", "lit");
+  run(5, 29, "╭──╮", "o"); put(6, 29, "│", "o"); run(6, 30, "▓▓", "lit"); put(6, 32, "│", "o"); run(7, 29, "╰──╯", "o");
+  run(3, 35, "▄▄", "r"); run(4, 35, "██", "r");
+  run(9, 21, "▀".repeat(20), "o");
+  for (let r = 10; r <= 12; r++) { put(r, 23, "│", "o"); put(r, 38, "│", "o"); }
+  run(10, 25, "┌─┬─┐", "o"); put(11, 25, "│", "o"); put(11, 26, "▓", "lit"); put(11, 27, "│", "o"); put(11, 28, "▓", "lit"); put(11, 29, "│", "o");
+  run(12, 25, "╘", "o"); put(12, 26, "✿", "p"); put(12, 27, "═", "o"); put(12, 28, "✿", "p"); put(12, 29, "╛", "o");
+  run(10, 32, "╭──╮", "o"); put(11, 32, "│", "o"); put(11, 34, "•", "y"); put(11, 35, "│", "o"); put(12, 32, "│", "o"); put(12, 35, "│", "o");
+  put(10, 39, "╎", "d"); put(11, 39, "▣", "lit");
+  run(12, 18, "┌┬─┬─", "o"); run(12, 39, "─┬─┬┐", "o");
+  run(13, 17, "▀".repeat(28), "o");
 
-  // Deck: railing, boards, braces; rope ladder
-  put(18, 17, "╓", "o"); put(18, 42, "╖", "o"); put(19, 17, "║", "o"); put(19, 42, "║", "o");
-  for (let c = 18; c <= 41; c++) { const post = c % 2 === 0; put(18, c, post ? "╥" : "─", "o"); put(19, c, post ? "║" : " ", "o"); }
-  run(20, 15, "▀".repeat(30), "o");
-  put(21, 25, "╲", "o"); put(22, 26, "╲", "o"); put(21, 34, "╱", "o"); put(22, 33, "╱", "o");
-  for (let r = 21; r <= 25; r++) { put(r, 21, "│", "d"); put(r, 22, r % 2 ? "─" : " ", "d"); put(r, 23, "│", "d"); }
+  // ---- Trunk: a fork holding the deck, a wavering bark trunk, flared roots
+  const tc = (r) => (r <= 18 ? "v" : r <= 22 ? "b" : "w");
+  [[14, 24], [15, 25]].forEach(([r, c]) => { put(r, c, "╲", "v"); put(r, c + 1, "╲", "v"); put(r, 61 - c, "╱", "v"); put(r, 60 - c, "╱", "v"); });
+  run(15, 29, "╲  ╱", "v dim"); run(16, 28, "╲▁▁▁▁╱", "v dim"); run(16, 26, "▁▁", "v"); run(16, 34, "▁▁", "v");
+  const edges = [[17, 26, 35], [18, 26, 35], [19, 27, 35], [20, 27, 36], [21, 27, 36], [22, 26, 36], [23, 26, 35], [24, 26, 35], [25, 25, 36], [26, 24, 37]];
+  let prev = null;
+  edges.forEach(([r, l, rr]) => {
+    const [pl, pr] = prev || [l, rr];
+    put(r, l, l > pl ? "╲" : l < pl ? "╱" : "│", tc(r)); put(r, rr, rr > pr ? "╲" : rr < pr ? "╱" : "│", tc(r));
+    for (let c = l + 1; c < rr; c++) {                                     // lit on the left, shadowed on the right
+      const f = (c - l) / (rr - l), n = hash(r * 5, c * 3);
+      if (f > .7) put(r, c, n < .7 ? "▒" : "░", tc(r) + " bark");
+      else if (f > .5) put(r, c, n < .55 ? "░" : " ", tc(r) + " bark");
+      else if (n < .3) put(r, c, n < .12 ? "(" : n < .22 ? "╎" : "'", tc(r) + " dim");
+    }
+    prev = [l, rr];
+  });
+  run(20, 31, "◖◗", "knot");
+  run(27, 15, "╶──┬──╮", "w"); run(27, 22, "╭─╯", "w"); run(27, 25, "▀▀▀▀▀▀▀▀▀▀▀▀", "w"); run(27, 37, "╰─╮", "w"); run(27, 40, "╭──┬──╴", "w");
+  run(28, 1, "▔".repeat(60), "s");
+  [[28, 5], [28, 11], [28, 16], [28, 45], [28, 50], [28, 56]].forEach(([r, c]) => put(r, c, "ʷ", "gd"));
 
-  // Trunk: bark texture and a knothole, violet into blue into teal; roots and ground
-  const BARK = ["┃│║┃", "║┃│║", "│║┃│"];
-  for (let r = 21; r <= 29; r++) {
-    const cls = r <= 23 ? "v" : r <= 26 ? "b" : "w";
-    put(r, 27, "▐", cls); run(r, 28, BARK[r % 3], cls); put(r, 32, "▌", cls);
-  }
-  run(25, 29, "◖◗", "d");
-  run(30, 20, "╶─┬──╯", "w"); put(30, 26, "╱", "w"); run(30, 27, "▀▀▀▀▀▀", "w"); put(30, 33, "╲", "w"); run(30, 34, "╰──┬─╴", "w");
-  run(31, 2, "▔".repeat(56), "s");
-  [[31, 6], [31, 11], [31, 17], [31, 40], [31, 47], [31, 53]].forEach(([r, c]) => run(r, c, ",;", "gd"));
-
-  // Branches: paths from the tree outward, twigs, nodes and labels
-  const branches = [
-    { cls: "w", path: [[19, 14, "╲"], [18, 13, "╲"], [17, 12, "╲"], [16, 11, "╲"], [15, 10, "╲"], [14, 9, "╲"], [13, 8, "╲"]],
-      twig: [[16, 10, "─"], [16, 9, "─"], [16, 8, "─"], [16, 7, "∘"]], node: [12, 7], label: [11, 3, "feat/auth"] },
-    { cls: "o", path: [[19, 45, "╱"], [18, 46, "╱"], [17, 47, "╱"], [16, 48, "╱"], [15, 49, "╱"], [14, 50, "╱"], [13, 51, "╱"]],
-      twig: [[16, 49, "─"], [16, 50, "─"], [16, 51, "─"], [16, 52, "∘"]], node: [12, 52], label: [11, 49, "fix/race"] },
-    { cls: "g", path: [[27, 26, "─"], [27, 25, "─"], [27, 24, "─"], [27, 23, "─"], [27, 22, "─"], [27, 21, "─"], [27, 20, "─"], [27, 19, "─"], [27, 18, "─"],
-      [26, 17, "╲"], [25, 16, "╲"], [24, 15, "╲"], [23, 14, "╲"]], twig: [[28, 21, "╲"], [29, 22, "∘"]], node: [22, 13], label: [21, 2, "spike/cache"] },
-    { cls: "r", path: [[27, 33, "─"], [27, 34, "─"], [27, 35, "─"], [27, 36, "─"], [27, 37, "─"], [27, 38, "─"], [27, 39, "─"], [27, 40, "─"], [27, 41, "─"],
-      [26, 42, "╱"], [25, 43, "╱"], [24, 44, "╱"], [23, 45, "╱"]], twig: [[28, 38, "╱"], [29, 37, "∘"]], node: [22, 46], label: [21, 47, "chore/deps"] },
+  // ---- Limbs: each worktree branch grows from the trunk to a lantern
+  const H_ = (r, c0, c1) => { const o = []; const d = c1 >= c0 ? 1 : -1; for (let c = c0; c !== c1 + d; c += d) o.push([r, c, "─"]); return o; };
+  const limbs = [
+    { cls: "w", label: "feat/auth", path: [...H_(17, 25, 23), [16, 22, "╲"], [15, 21, "╲"], ...H_(14, 20, 18)], node: [14, 17], lab: [14, 7] },
+    { cls: "o", label: "fix/race", path: [...H_(17, 36, 38), [16, 39, "╱"], [15, 40, "╱"], ...H_(14, 41, 43)], node: [14, 44], lab: [14, 46] },
+    { cls: "g", label: "spike/cache", path: [...H_(21, 26, 19), [20, 18, "╲"], [19, 17, "╲"], ...H_(18, 16, 14)], node: [18, 13], lab: [18, 1] },
+    { cls: "r", label: "chore/deps", path: [...H_(21, 37, 42), [20, 43, "╱"], [19, 44, "╱"], ...H_(18, 45, 47)], node: [18, 48], lab: [18, 50] },
   ];
-  // Agent states each node cycles through (offset per branch)
+  // a few leaves sprouting along each limb
   const STATES = ["work", "work", "wait", "work", "work", "idle", "idle"];
-  const stars = [[0, 4], [0, 18], [1, 40], [2, 9], [0, 47], [4, 57], [5, 2], [6, 44], [8, 58], [9, 1], [3, 22], [1, 13], [7, 41], [0, 58], [5, 15]];
-  const STAR = ["·", "·", "∙", "·", "*", "·", "+", "·"];
+  const stars = [[0, 3], [1, 58], [2, 1], [0, 46], [0, 16], [3, 60]];
 
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const steps = branches.map((b) => b.path.length + b.twig.length + 2);   // path, twig, node, label
-  const total = steps.reduce((a, b) => a + b, 0);
+  const limbSteps = limbs.reduce((a, b) => a + b.path.length + 2, 0);
+  const LEAF_STEPS = 18, total = LEAF_STEPS + limbSteps;
   let grown = reduced ? Infinity : 0, t = 0;
+  const falling = [], flies = [[22, 9, 1], [24, 52, -1], [25, 20, 1]];
 
   const frame = () => {
-    const g = grid.map((row) => row.map((c) => [...c]));
-    stars.forEach(([r, c], i) => { g[r][c] = [STAR[(i * 5 + Math.floor((t + i * 3) / 3)) % STAR.length], "s"]; });
-    // chimney smoke drifting up and right
-    if (!reduced) for (let k = 0; k < 3; k++) {
-      const ph = (t + k * 2) % 6;
-      if (ph < 4) g[2 - k][35 + k + (ph >> 1)] = [["·", "∘", "○", "◌"][ph], "d"];
-    } else g[2][36] = ["∘", "d"];
-    // windows and lantern: lit, with a rare flicker each
+    const g = base.map((row) => row.map((c) => [...c]));
+    stars.forEach(([r, c], i) => { g[r][c] = [(t + i * 4) % 14 < 2 ? "+" : "·", "s"]; });
+    // leaves: revealed in a scatter, then rustling, with a gust of light sweeping across
+    const shown = grown >= LEAF_STEPS ? leaves.length : Math.ceil(leaves.length * grown / LEAF_STEPS);
+    const gust = (t % 46) * 2 - 12;
+    for (let i = 0; i < shown; i++) {
+      const L = leaves[i];
+      let ch = L.ch, cls = L.cls;
+      if (!reduced && grown >= total) {
+        if (hash(L.r * 31 + t, L.c) < .025) ch = LEAF[(t + L.c) % LEAF.length];
+        const dx = L.c - gust - L.r * .6;
+        if (dx > -2 && dx < 2) cls = "gl"; else if (dx >= 2 && dx < 4 && cls === "gd") cls = "g";
+      }
+      g[L.r][L.c] = [ch, cls];
+    }
+    // chimney smoke
+    if (!reduced) for (let k = 0; k < 3; k++) { const ph = (t + k * 2) % 6; if (ph < 4) g[2 - k][36 + k + (ph >> 1)] = [["·", "∘", "○", "◌"][ph], "d"]; }
+    else g[1][36] = ["∘", "d"];
+    // windows and porch lantern: lit, with a rare flicker
     const winOff = !reduced && t % 53 === 7, lampOff = !reduced && (t % 29 === 3 || t % 29 === 5);
-    g.forEach((row, r) => row.forEach((cell, c) => {
-      if (cell[1] !== "lit") return;
-      cell[1] = (r === 13 && c === 39 ? lampOff : winOff) ? "d" : "lit";
-    }));
-    // branches, grown in sequence
-    let n = 0;
-    branches.forEach((b, bi) => {
+    g.forEach((row, r) => row.forEach((cell, c) => { if (cell[1] === "lit") cell[1] = (r === 11 && c === 39 ? lampOff : winOff) ? "d" : "lit"; }));
+    // limbs, grown in sequence after the leaves
+    let n = LEAF_STEPS;
+    limbs.forEach((b, bi) => {
       const st = reduced ? (bi === 1 ? "wait" : "work") : STATES[(Math.floor(t / 9) + bi * 2) % STATES.length];
       b.path.forEach(([r, c, ch]) => { if (n++ < grown) g[r][c] = [ch, b.cls]; });
-      b.twig.forEach(([r, c, ch]) => { if (n++ < grown) g[r][c] = [ch, b.cls + (ch === "∘" ? "" : " dim")]; });
-      if (n++ < grown) {
-        const [r, c] = b.node;
-        g[r][c] = st === "work" ? ["◉", b.cls + " glow"] : st === "wait" ? ["◈", "y glow"] : ["○", b.cls];
-      }
-      if (n++ < grown) { const [r, c, txt] = b.label; [...txt].forEach((ch, i) => (g[r][c + i] = [ch, st === "wait" ? "y" : "d"])); }
-      // a commit travelling out along the branch now and then
+      if (n++ < grown) { const [r, c] = b.node; g[r][c] = st === "work" ? ["◉", b.cls + " glow"] : st === "wait" ? ["◈", "y glow"] : ["○", b.cls]; }
+      if (n++ < grown) { const [r, c] = b.lab; [...b.label].forEach((ch, i) => (g[r][c + i] = [ch, st === "wait" ? "y" : "d"])); }
       if (!reduced && grown >= total) {
-        const period = b.path.length + 14, k = (t + bi * 7) % period;
+        const period = b.path.length + 16, k = (t + bi * 7) % period;
         if (k < b.path.length) { const [r, c] = b.path[k]; g[r][c] = ["●", "h glow"]; }
       }
     });
+    if (!reduced && grown >= total) {
+      // a leaf lets go now and then and drifts to the ground
+      if (t % 23 === 0) { const L = leaves[Math.floor(hash(t, 9) * leaves.length)]; if (L.r >= 9) falling.push([L.r + 1, L.c, 0]); }
+      for (let i = falling.length - 1; i >= 0; i--) {
+        const f = falling[i];
+        if (t % 2 === 0) { f[0]++; f[2]++; f[1] += f[2] % 4 < 2 ? 1 : -1; }
+        if (f[0] >= 28) { falling.splice(i, 1); continue; }
+        if (g[f[0]][f[1]] && g[f[0]][f[1]][0] === " ") g[f[0]][f[1]] = [f[2] % 2 ? "," : "'", "g"];
+      }
+      // fireflies near the ground
+      flies.forEach((f, i) => {
+        if (t % 3 === i) { f[1] += f[2]; f[0] += hash(t, i) < .5 ? -1 : 1; f[0] = Math.min(26, Math.max(20, f[0])); if (f[1] < 2 || f[1] > 59) f[2] *= -1; }
+        if ((t + i * 5) % 11 < 7 && g[f[0]][f[1]][0] === " ") g[f[0]][f[1]] = ["·", "lit"];
+      });
+    }
     el.innerHTML = g.map((row) => {
       let out = "", cur = null, buf = "";
       const flush = () => { if (buf) out += cur ? `<span class="${cur}">${buf}</span>` : buf; buf = ""; };
@@ -207,10 +230,10 @@
   const step = () => {
     if (grown < total) grown++; else t++;
     frame();
-    timer = setTimeout(step, grown < total ? 45 : 190);
+    timer = setTimeout(step, grown < LEAF_STEPS ? 60 : grown < total ? 40 : 170);
   };
   new IntersectionObserver(([e]) => {
-    if (e.isIntersecting && !timer) timer = setTimeout(step, 400);
+    if (e.isIntersecting && !timer) timer = setTimeout(step, 300);
     else if (!e.isIntersecting) { clearTimeout(timer); timer = null; }
   }).observe(el);
 })();
