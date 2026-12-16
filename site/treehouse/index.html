@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap">
-  <link rel="stylesheet" href="treehouse.css?v=6">
+  <link rel="stylesheet" href="treehouse.css?v=8">
 </head>
 <body>
 
@@ -75,17 +75,49 @@
     </figure>
   </section>
 
-  <!-- ============ Why worktrees ============ -->
+  <!-- ============ Why Treehouse ============ -->
   <section class="pane p-wt" id="why" aria-labelledby="why-t">
-    <h2 class="pane-title" id="why-t">WHY WORKTREES</h2>
-    <div class="split">
-      <div class="lead">
-        <p class="big">Two agents in one checkout trip over each other. One worktree each, and they can't.</p>
-        <p>An agent edits files, runs tests, switches branches and installs packages. Give each one its own <code>git worktree</code>: its own folder and branch, sharing one object store. That gives you real parallelism, isolated test runs, one PR per task, and a hotfix lane that never waits.</p>
-        <p class="catch"><span class="c-warn">⚠</span> The catch: five agents in five folders across three repos, and you lose track. Who is waiting on a permission prompt? Which PR is red? Which branch conflicts with <code>main</code>? <strong>That's what Treehouse is for.</strong></p>
+    <h2 class="pane-title" id="why-t">WHY TREEHOUSE</h2>
+    <div class="lead">
+      <p class="big wide">Worktrees fixed the collisions. They didn't fix the attention.</p>
+      <p>You already give every agent its own worktree. Now there are five terminals across three repositories, and the expensive failures are the quiet ones: an agent that stopped to ask you something an hour ago, a PR that went red while you looked elsewhere, a branch that drifted into a conflict with <code>main</code>. Nothing breaks. Work just stops, and you don't notice.</p>
+    </div>
+
+    <div class="versus" aria-label="Five agent terminals on their own, compared with the same five worktrees on the Treehouse Bridge">
+      <div class="vs-side vs-before">
+        <p class="vs-head"><span class="c-err">✗</span> five terminals, three repos</p>
+        <div class="scatter">
+          <div class="mt" style="--tc:var(--git)"><p class="mt-bar">api · feat/oauth-pkce</p><p>Allow Bash: pnpm prisma migrate deploy?</p><p class="c-hi">(y/n) <span class="cursor-s"></span></p><p class="mt-foot c-err">◈ unseen for <b data-tick="38">38</b>m</p></div>
+          <div class="mt" style="--tc:var(--ok)"><p class="mt-bar">web · fix/session-refresh</p><p>✓ Done. Opened PR #88.</p><p class="c-dim">waiting for next task</p><p class="mt-foot c-err">✗ CI failed <b data-tick="22">22</b>m ago, in a browser tab</p></div>
+          <div class="mt" style="--tc:var(--agent)"><p class="mt-bar">infra · chore/helm-bump</p><p>edit charts/api/values.yaml</p><p class="c-dim">+12 −4</p><p class="mt-foot c-warn">⚠ conflicts with main since 09:40</p></div>
+          <div class="mt" style="--tc:var(--gh)"><p class="mt-bar">web · feat/onboarding</p><p>Context limit reached.</p><p class="c-dim">/compact or start a new session</p><p class="mt-foot c-err">■ stopped <b data-tick="51">51</b>m ago</p></div>
+          <div class="mt" style="--tc:var(--wt)"><p class="mt-bar">api · spike/redis-streams</p><p>edit src/cache/stream.go</p><p class="c-dim">running go test ./cache/...</p><p class="mt-foot c-ok">● working</p></div>
+        </div>
+      </div>
+
+      <div class="vs-arrow" aria-hidden="true">→</div>
+
+      <div class="vs-side vs-after">
+        <p class="vs-head"><span class="c-ok">✓</span> one Bridge, sorted by what needs you</p>
+        <ol class="sorted">
+          <li class="hot" style="--tc:var(--git)"><span class="c-err b">◈ WAITING</span><span>api · feat/oauth-pkce</span><span class="act"><kbd>⏎</kbd> <kbd>a</kbd> answer</span></li>
+          <li style="--tc:var(--ok)"><span class="c-err b">✗ CI</span><span>web · fix/session-refresh</span><span class="act"><kbd>h</kbd> hand log to agent</span></li>
+          <li style="--tc:var(--agent)"><span class="c-warn b">⚠ CONFLICT</span><span>infra · chore/helm-bump</span><span class="act"><kbd>r</kbd> rebase</span></li>
+          <li style="--tc:var(--gh)"><span class="c-err b">■ ERROR</span><span>web · feat/onboarding</span><span class="act"><kbd>c</kbd> resume</span></li>
+          <li style="--tc:var(--wt)"><span class="c-ok b">● WORKING</span><span>api · spike/redis-streams</span><span class="act c-dim">nothing to do</span></li>
+        </ol>
+        <p class="vs-note">Seconds to notice, one key to act. Every lane keeps its worktree's terminal color.</p>
       </div>
     </div>
-    <img class="art" src="assets/why-worktrees.svg" alt="Left: three agents in one checkout collide, with edits overwriting edits and branches switched mid-task. Right: one worktree per agent, each on its own branch with its own PR." width="1280" height="380" loading="lazy">
+
+    <dl class="quiet">
+      <div><dt>An agent asks for permission</dt><dd>Its lane jumps to the top as <span class="c-err">◈ WAITING</span>, a desktop notification fires, and <kbd>⏎</kbd> <kbd>a</kbd> takes you to it.</dd></div>
+      <div><dt>CI goes red</dt><dd>The lane shows it with the failing job. <kbd>h</kbd> hands the log to that worktree's agent as its next task.</dd></div>
+      <div><dt>A branch drifts into a conflict</dt><dd><code>git merge-tree</code> predicts it against the base branch and names the files, before anyone opens the merge.</dd></div>
+      <div><dt>Ten windows look the same</dt><dd>Each worktree gets its own terminal theme, and its lane on the Bridge carries the same color.</dd></div>
+      <div><dt>Where was I yesterday?</dt><dd><kbd>⏎</kbd> lists the last Claude Code and Codex sessions in that worktree; <kbd>c</kbd> resumes the latest.</dd></div>
+      <div><dt>Agents make branches on their own</dt><dd>Tracked from the reflog, credited to the agent, nested <span class="c-git">⑂</span> under their worktree.</dd></div>
+    </dl>
   </section>
 
   <!-- ============ The Bridge: live state ============ -->
@@ -223,7 +255,7 @@
   <span class="mode">NORMAL</span>
 </div>
 
-<script src="treehouse.js?v=4"></script>
+<script src="treehouse.js?v=5"></script>
 <script src="bridge.js?v=3"></script>
 </body>
 </html>

@@ -49,6 +49,12 @@
   }), { rootMargin: "-40% 0px -55% 0px" });
   sections.forEach((id) => { const s = document.getElementById(id); if (s) spy.observe(s); });
 
+  // Why section: the unseen timers in the scattered terminals keep climbing (a minute a second).
+  const ticks = document.querySelectorAll("[data-tick]");
+  if (ticks.length && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    setInterval(() => ticks.forEach((b) => { b.dataset.tick = +b.dataset.tick + 1; b.textContent = b.dataset.tick; }), 1000);
+  }
+
   // Live lane: cycles WORKING → WAITING → WORKING → IDLE while it's on screen.
   const lane = document.getElementById("lane");
   if (!lane) return;
