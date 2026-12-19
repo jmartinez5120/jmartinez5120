@@ -73,6 +73,7 @@ const whileVisible = (el, start, stop) => new IntersectionObserver(([e]) => (e.i
 })();
 
 // Built for agents: the approval modal, driven by three requests, and the audit trail it writes.
+// The third asks for a PROD credential and is denied, as the page recommends.
 (() => {
   const modal = document.getElementById("modal");
   const log = document.getElementById("mini-audit");
@@ -84,8 +85,8 @@ const whileVisible = (el, start, stop) => new IntersectionObserver(([e]) => (e.i
   const line = (cls, s) => `<p class="${cls}">${esc(s)}</p>`;
 
   const REQS = [
-    { kind: "run", key: "1", decision: "allowed-once", agent: "claude-code", tool: "run_with_secret", entry: "Postgres (prod)",
-      lines: [["c-p", "claude-code (pid 48213) wants:"], ["c-info b", "  run_with_secret  Postgres (prod) / app_rw  [PROD]"],
+    { kind: "run", key: "1", decision: "allowed-once", agent: "claude-code", tool: "run_with_secret", entry: "Postgres (staging)",
+      lines: [["c-p", "claude-code (pid 48213) wants:"], ["c-info b", "  run_with_secret  Postgres (staging) / app_rw  [TEST]"],
               ["", "  program: /opt/homebrew/bin/psql"], ["", "  $ psql -c 'select count(*) from orders'"], ["c-dim", "  fields: password"]],
       opts: ["[1] Allow once", "[2] Allow for session", "[3] Deny", "[L] Lock"],
       after: ["c-ok", "✓ allowed once · psql exited 0 · 1 secret redacted"] },
@@ -94,11 +95,11 @@ const whileVisible = (el, start, stop) => new IntersectionObserver(([e]) => (e.i
               ["c-dim", "  fields: password"]],
       opts: ["[1] Allow once", "[3] Deny", "[L] Lock"],
       after: ["c-err", "✗ denied · nothing was sent"] },
-    { kind: "run", key: "2", decision: "allowed-session", agent: "claude-code", tool: "run_with_secret", entry: "AWS Console",
+    { kind: "run", key: "3", decision: "denied", agent: "claude-code", tool: "run_with_secret", entry: "AWS Console",
       lines: [["c-p", "claude-code (pid 48213) wants:"], ["c-info b", "  run_with_secret  AWS Console / deploy-bot  [PROD]"],
               ["", "  program: /opt/homebrew/bin/aws"], ["", "  $ aws s3 ls s3://releases"], ["c-dim", "  fields: username, password"]],
       opts: ["[1] Allow once", "[2] Allow for session", "[3] Deny", "[L] Lock"],
-      after: ["c-ok", "✓ allowed for this session · aws exited 0"] },
+      after: ["c-err", "✗ denied · PROD credentials stay out of agent hands"] },
   ];
 
   const audit = (agent, tool, entry, decision) => {
@@ -155,7 +156,9 @@ const whileVisible = (el, start, stop) => new IntersectionObserver(([e]) => (e.i
     "XXXXX...XXXXX", "XXXXXX.XXXXXX", "XXXXXXXXXXXXX",
   ];
   const LEGS = [[".XX.X...X.XX.", "XX.........XX"], ["..XX.X.X.XX..", ".XX.......XX."]];
-  const SW = 26, SH = SPRITE.length + 2, TOP = GROUND - SH; // sprite drawn two characters per pixel
+  // Half-block glyphs pack two pixel rows into one character cell, so a pixel is one column wide and
+  // half a row tall: square, and the whole padlock fits in 13 columns by 8 rows.
+  const SW = 13, SH = Math.ceil((SPRITE.length + 2) / 2), TOP = GROUND - SH;
   const LEAKS = ["hunter2", "PGPASSWORD=Tr0ub4dor", "AKIA…EXAMPLE", "ghp_…", "sk-…test", "p@ssw0rd!", "BEGIN PRIVATE KEY",
     "api_key=…", ".env", "id_rsa", "DB_PASS=…", "token=…"];
   let seed = 1978;
@@ -210,10 +213,12 @@ const whileVisible = (el, start, stop) => new IntersectionObserver(([e]) => (e.i
     });
     shots.forEach((s) => run(s.r, s.c, "┃", "sh"));
     const blink = t % 60 < 3;
-    [...SPRITE, ...LEGS[legs]].forEach((row, r) => [...row].forEach((ch, c) => {
-      const eye = blink && (r === 7 || r === 8) && (c === 3 || c === 4 || c === 8 || c === 9);
-      if (ch === "X" || eye) run(TOP + r, sx + c * 2, "██", "sp");
-    }));
+    const px = [...SPRITE, ...LEGS[legs]].map((row, r) => [...row].map((ch, c) =>
+      ch === "X" || (blink && (r === 7 || r === 8) && (c === 3 || c === 4 || c === 8 || c === 9))));
+    for (let r = 0; r < SH; r++) for (let c = 0; c < SW; c++) {
+      const top = px[2 * r]?.[c], bot = px[2 * r + 1]?.[c];
+      if (top || bot) run(TOP + r, sx + c, top && bot ? "█" : top ? "▀" : "▄", "sp");
+    }
     run(GROUND, 0, "▔".repeat(W), "gr");
     el.innerHTML = g.map((row) => {
       let out = "", cur = null, buf = "";
@@ -225,7 +230,7 @@ const whileVisible = (el, start, stop) => new IntersectionObserver(([e]) => (e.i
   };
 
   // Reduced motion: one still frame that tells the whole story (a secret falling, a shot, a redaction).
-  if (REDUCED) { for (let i = 0; i < 59; i++) step(); frame(); return; }
+  if (REDUCED) { for (let i = 0; i < 37; i++) step(); frame(); return; }
   frame();
   let timer = null;
   const loop = () => { step(); frame(); timer = setTimeout(loop, 70); };

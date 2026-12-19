@@ -14,8 +14,8 @@
 
   const ENTRIES = [
     { system: "GitHub", username: "octocat", env: "DEV", fav: true, tag: "WORK", url: "https://github.com/login", notes: "2FA: hardware key in the drawer" },
-    { system: "AWS Console", username: "deploy-bot", env: "PROD", ai: true, tag: "WORK", url: "https://console.aws.amazon.com" },
-    { system: "Postgres (prod)", username: "app_rw", env: "PROD", ai: true, tag: "SERVER", hostname: "db.internal.example", port: "5432" },
+    { system: "AWS Console", username: "deploy-bot", env: "PROD", tag: "WORK", url: "https://console.aws.amazon.com" },
+    { system: "Postgres (staging)", username: "app_rw", env: "TEST", ai: true, tag: "SERVER", hostname: "db.staging.example", port: "5432" },
     { system: "Gmail", username: "player.one", env: "DEV", fav: true, tag: "PERSONAL" },
     { system: "Stripe Dashboard", username: "billing", env: "TEST", ai: true, tag: "FINANCE" },
     { system: "Home Router", username: "admin", env: "DEV", tag: "PERSONAL", hostname: "192.168.1.1" },
@@ -246,7 +246,7 @@
   };
 
   // ---- the scripted session -------------------------------------------------------------
-  const REQ_RUN = { client: "claude-code", pid: 48213, tool: "run_with_secret", target: "Postgres (prod) / app_rw  [PROD]",
+  const REQ_RUN = { client: "claude-code", pid: 48213, tool: "run_with_secret", target: "Postgres (staging) / app_rw  [TEST]",
     program: "/opt/homebrew/bin/psql", argv: "psql -c 'select count(*) from orders'", fields: "password" };
   const REQ_REVEAL = { client: "cursor", pid: 51877, tool: "get_secret", target: "Stripe Dashboard / billing  [TEST]", fields: "password" };
   const open = (req) => { S.modal = { ...req, since: performance.now(), press: null }; };
@@ -263,7 +263,7 @@
     [1600, () => record("claude-code", "list_credentials", "-", "listed")],
     [1100, () => open(REQ_RUN)],
     [3600, () => { S.modal.press = "1"; }],
-    [500, () => { S.modal = null; record("claude-code", "run_with_secret", "Postgres (prod)/app_rw [PROD]", "allowed-once"); }],
+    [500, () => { S.modal = null; record("claude-code", "run_with_secret", "Postgres (staging)/app_rw [TEST]", "allowed-once"); }],
     [1500, () => { key(); S.mode = "list"; }],
     [500, () => { key(); S.mode = "tabs"; }],
     [380, () => { key(); S.tab = 1; }], [300, () => { key(); S.tab = 2; }], [300, () => { key(); S.tab = 3; }], [300, () => { key(); S.tab = 4; }],

@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap">
-  <link rel="stylesheet" href="vault.css?v=1">
+  <link rel="stylesheet" href="vault.css?v=2">
 </head>
 <body>
 
@@ -96,7 +96,7 @@
       <div class="vs-side vs-after">
         <p class="vs-head"><span class="c-ok">✓</span> through Vault Invaders</p>
         <div class="chat">
-          <p><span class="who ai">agent</span> <code>run_with_secret("Postgres (prod)", ["psql", "-c", "…"], env={"PGPASSWORD": "password"})</code></p>
+          <p><span class="who ai">agent</span> <code>run_with_secret("Postgres (staging)",["psql", "-c", "…"], env={"PGPASSWORD": "password"})</code></p>
           <p><span class="who vault">vault</span> approval modal → you press <kbd>1</kbd> allow once</p>
           <p><span class="who vault">vault</span> exit 0 · count: 42 · stderr: password=<span class="c-ok b">[REDACTED]</span></p>
         </div>
@@ -139,7 +139,7 @@
         <ul class="legend">
           <li><span class="c-ok">allowed-once</span> you approved this one request</li>
           <li><span class="c-ok">allowed-session</span> same entry, program and client until lock</li>
-          <li><span class="c-err">denied · timeout</span> nothing was sent</li>
+          <li><span class="c-err">denied · timeout</span> nothing was sent: the right answer for PROD</li>
           <li><span class="c-dim">listed</span> names only, never values</li>
         </ul>
       </div>
@@ -170,6 +170,12 @@
           <tr><th scope="row">get_secret</th><td>the raw value, to the model; interactive reveals can only be allowed once</td><td class="n">off</td></tr>
         </tbody>
       </table>
+    </div>
+
+    <div class="prod-note" role="note">
+      <p class="pn-head"><span class="pn-badge">PROD</span> Recommendation: don't share production credentials with AI agents</p>
+      <p>Leave entries marked <span class="c-err b">PROD</span> unflagged, and deny agent requests for them. Give agents <span class="c-p b">DEV</span> or <span class="c-warn b">TEST</span> credentials, or a dedicated least-privilege account (a read-only database role, a narrowly scoped API key) that you can rotate on its own. If an agent truly needs a production secret, use interactive mode, read the command and allow it once: no session grants, no tokens.</p>
+      <p class="pn-foot">Use at your own discretion: you know your systems and how much risk you can accept.</p>
     </div>
 
     <p class="watch-only"><span class="c-warn">⚠</span> Redaction catches accidental leaks; it is not a sandbox. An allowed program can still send the secret wherever its arguments point, so your approval and the token's program allowlist are the real controls. Run unattended agents in a sandbox, and read the <a href="https://github.com/jmartinez5120/vault-invaders#threat-model" rel="noopener">threat model</a> before you turn this on.</p>
@@ -257,7 +263,7 @@
     <p class="note">On Linux, or for a manual install: <code>python3 -m venv .venv &amp;&amp; .venv/bin/pip install -r requirements.txt &amp;&amp; .venv/bin/python3 vault_invaders.py</code>. Releases ship with a SHA-256 checksum.</p>
 
     <ol class="steps">
-      <li><kbd>A</kbd> Add your credentials, and press <kbd>SPACE</kbd> on <b>AGENT ACCESS</b> for the ones agents may use.</li>
+      <li><kbd>A</kbd> Add your credentials, and press <kbd>SPACE</kbd> on <b>AGENT ACCESS</b> for the ones agents may use. Keep <span class="c-err">PROD</span> entries off that list.</li>
       <li><kbd>8</kbd> In Config → Agent Access, turn on Interactive mode, Unattended mode, or both.</li>
       <li><kbd>1</kbd> When an agent asks, read the command and allow it once.</li>
       <li><kbd>Tab</kbd> Open the AUDIT tab: every request is there, allowed or denied.</li>
@@ -285,7 +291,7 @@
   <span class="mode">LOCKED</span>
 </div>
 
-<script src="vault.js?v=1"></script>
-<script src="screen.js?v=1"></script>
+<script src="vault.js?v=2"></script>
+<script src="screen.js?v=2"></script>
 </body>
 </html>

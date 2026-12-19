@@ -228,6 +228,14 @@ mark.leak { background: color-mix(in srgb, var(--err) 22%, transparent); color: 
 .legend span { display: inline-block; min-width: 18ch; font-weight: 700; }
 @media (prefers-reduced-motion: reduce) { .mini-audit li { animation: none; } }
 
+/* PROD recommendation */
+.prod-note { margin: 32px 0 0; padding: 16px 20px; border: 1px solid var(--err); border-left-width: 4px; border-radius: 4px;
+  background: color-mix(in srgb, var(--err) 8%, var(--panel)); max-width: 96ch; font-size: 14px; }
+.prod-note p { margin: 0 0 8px; }
+.prod-note .pn-head { color: var(--hi); font-weight: 700; font-size: 15px; }
+.pn-badge { display: inline-block; margin-right: 8px; padding: 0 6px; background: var(--err); color: var(--on); font-weight: 800; border-radius: 2px; }
+.prod-note .pn-foot { margin: 0; color: var(--dim); font-style: italic; }
+
 /* Tables */
 .table-wrap { overflow-x: auto; margin-top: 32px; }
 .matrix { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 640px; }
