@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en" data-theme="green">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vault Invaders · the offline password vault built for AI agents</title>
+  <meta name="description" content="Vault Invaders (invade) is an offline, terminal password manager with layered encryption and an arcade UI. AI agents use your credentials through a local MCP server without ever seeing them.">
+  <meta name="theme-color" content="#050A07">
+  <meta property="og:title" content="Vault Invaders · the offline password vault built for AI agents">
+  <meta property="og:description" content="An offline terminal password vault. AI agents use your credentials without ever seeing them: the secret goes to the process, the results go to the model.">
+  <meta property="og:image" content="https://liminalorbit.com/vault-invaders/assets/social-preview.png">
+  <meta property="og:url" content="https://liminalorbit.com/vault-invaders/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap">
+  <link rel="stylesheet" href="vault.css?v=1">
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- Top bar: the TUI's own header row -->
+<header class="topbar">
+  <a class="tb-brand" href="#top"><img src="assets/logo.svg" alt="" width="20" height="22"> Vault Invaders</a>
+  <nav class="tb-tabs" aria-label="Sections">
+    <a href="#why"><kbd>1</kbd> Why</a>
+    <a href="#agents"><kbd>2</kbd> Agents</a>
+    <a href="#crypto"><kbd>3</kbd> Encryption</a>
+    <a href="#features"><kbd>4</kbd> Features</a>
+    <a href="#install"><kbd>5</kbd> Install</a>
+  </nav>
+  <span class="tb-status"><span class="c-p">⛨</span> offline <span class="sep">·</span> secrets in agent context: <span class="c-ok b">0</span></span>
+  <a class="tb-gh" href="https://github.com/jmartinez5120/vault-invaders" rel="noopener">GitHub</a>
+</header>
+
+<main id="main">
+
+  <!-- ============ Hero ============ -->
+  <section class="hero" id="top">
+    <div class="hero-copy">
+      <div class="hero-text">
+        <p class="kicker"><span class="c-p">◆</span> offline password vault · built for AI agents</p>
+        <h1 class="wordmark">VAULT<br>INVADERS</h1>
+        <p class="pitch">A password manager that lives in your terminal. Fully offline, two layers of encryption, and a way for AI agents to use your credentials without ever seeing them.</p>
+        <div class="prompt" aria-hidden="true"><span class="c-p">❯</span> invade<span class="cursor"></span></div>
+      </div>
+      <pre class="arcade" id="arcade" role="img" aria-label="Arcade scene drawn in text: a pixel padlock with eyes and legs walks along the ground and shoots down falling plaintext secrets, turning each one into the word REDACTED. The score shows zero secrets leaked."></pre>
+
+      <div class="cta">
+        <div class="copy-cmd">
+          <code id="install-cmd">git clone https://github.com/jmartinez5120/vault-invaders.git &amp;&amp; cd vault-invaders &amp;&amp; bash install.sh</code>
+          <button type="button" data-copy="install-cmd">Copy</button>
+        </div>
+        <a class="btn-primary" href="https://github.com/jmartinez5120/vault-invaders" rel="noopener">View on GitHub</a>
+      </div>
+      <p class="works-with">Works with Claude Code, Cursor, the Agent SDK and any MCP client · Python 3.10+ · macOS and Linux · MIT</p>
+    </div>
+
+    <figure class="hero-shot">
+      <div class="bw">
+        <div class="bw-bar" aria-hidden="true"><i></i><i></i><i></i><span>invade — 116×28</span></div>
+        <div class="bw-scroll">
+          <div class="vs" id="vault-screen" role="img" aria-label="The Vault Invaders terminal UI, live: browsing credentials, revealing and copying a password, an AI agent's run_with_secret request approved once, the AUDIT tab recording it, and a raw-secret request denied."></div>
+        </div>
+      </div>
+    </figure>
+  </section>
+
+  <!-- ============ Why ============ -->
+  <section class="pane p-why" id="why" aria-labelledby="why-t">
+    <h2 class="pane-title" id="why-t">WHY VAULT INVADERS</h2>
+    <div class="lead">
+      <p class="big wide">Your agent needs the database password. Pasting it into the chat makes it permanent.</p>
+      <p>Once a secret is in the conversation, it sits in the model's context and in every transcript and log the conversation ends up in, and you can't take it back. Rotating a credential every time an agent touches it isn't a workflow. Vault Invaders hands the secret to the program that needs it and gives the model only the results.</p>
+    </div>
+
+    <div class="versus" aria-label="Pasting a password into an agent chat, compared with the same task through Vault Invaders">
+      <div class="vs-side vs-before">
+        <p class="vs-head"><span class="c-err">✗</span> pasted into the chat</p>
+        <div class="chat">
+          <p><span class="who">you</span> here's the prod db password: <mark class="leak">Tr0ub4dor&amp;3-stapl3</mark></p>
+          <p><span class="who ai">agent</span> Thanks! Running <code>PGPASSWORD=<mark class="leak">Tr0ub4dor&amp;3-stapl3</mark> psql -c '…'</code></p>
+          <p><span class="who ai">agent</span> count: 42</p>
+        </div>
+        <ul class="leaks">
+          <li><span class="c-err">✗</span> in the model's context for the rest of the session</li>
+          <li><span class="c-err">✗</span> in the transcript, wherever it's stored or shared</li>
+          <li><span class="c-err">✗</span> in tool logs and terminal scrollback</li>
+        </ul>
+      </div>
+
+      <div class="vs-arrow" aria-hidden="true">→</div>
+
+      <div class="vs-side vs-after">
+        <p class="vs-head"><span class="c-ok">✓</span> through Vault Invaders</p>
+        <div class="chat">
+          <p><span class="who ai">agent</span> <code>run_with_secret("Postgres (prod)", ["psql", "-c", "…"], env={"PGPASSWORD": "password"})</code></p>
+          <p><span class="who vault">vault</span> approval modal → you press <kbd>1</kbd> allow once</p>
+          <p><span class="who vault">vault</span> exit 0 · count: 42 · stderr: password=<span class="c-ok b">[REDACTED]</span></p>
+        </div>
+        <ul class="leaks">
+          <li><span class="c-ok">✓</span> the agent names a field, never a value</li>
+          <li><span class="c-ok">✓</span> the secret lives only in the child process's environment</li>
+          <li><span class="c-ok">✓</span> secret values in the model's context: <b>0</b></li>
+        </ul>
+      </div>
+    </div>
+
+    <dl class="quiet">
+      <div><dt>An agent asks for a credential</dt><dd>The approval modal shows the client, the entry, the program and the full command. <kbd>1</kbd> once, <kbd>2</kbd> for the session, <kbd>3</kbd> deny.</dd></div>
+      <div><dt>Nobody is at the keyboard</dt><dd>Issue a token: only the entries you tick, only the programs you list, with an expiry. Revoke it any time.</dd></div>
+      <div><dt>A command prints the secret</dt><dd>Output is scanned for the secret in plain, base64 and URL-encoded form and replaced with <span class="c-ok">[REDACTED]</span>.</dd></div>
+      <div><dt>A prompt injection goes looking</dt><dd>Agents can list names, never values. Requests are rate-limited, and every one lands in the audit log, allowed or denied.</dd></div>
+      <div><dt>You want to know what happened</dt><dd>The AUDIT tab reads a hash-chained log sealed with X25519 + ML-KEM-1024 and warns if it was tampered with or truncated.</dd></div>
+      <div><dt>The laptop is offline</dt><dd>Nothing here needs a network. No cloud, no sync, no telemetry, no account.</dd></div>
+    </dl>
+  </section>
+
+  <!-- ============ Built for agents ============ -->
+  <section class="pane p-agent" id="agents" aria-labelledby="agents-t">
+    <h2 class="pane-title" id="agents-t">BUILT FOR AGENTS</h2>
+    <div class="split">
+      <div class="lead">
+        <p class="big">Results for the model. The secret for the process. Nothing for the transcript.</p>
+        <p>Agents talk to <code>vault_agent.py</code>, a local <a href="https://modelcontextprotocol.io" rel="noopener">MCP</a> server over stdio. It opens no network port, and it is read-only: no tool creates, edits or deletes an entry. Everything is off until you turn it on.</p>
+        <p>The main tool, <code>run_with_secret</code>, starts the program with the secret in its environment and returns the exit code and output, with the secret replaced by <span class="c-ok">[REDACTED]</span>. The agent gets the work done; the value never reaches the model.</p>
+      </div>
+
+      <div class="approve-demo" aria-live="off">
+        <div class="modal" id="modal" data-kind="run">
+          <p class="m-title">═ AGENT REQUEST</p>
+          <div class="m-body"></div>
+          <p class="m-opts"></p>
+          <p class="m-foot"><span class="m-count">60s</span></p>
+        </div>
+        <ol class="mini-audit" id="mini-audit" aria-label="Audit log"></ol>
+        <ul class="legend">
+          <li><span class="c-ok">allowed-once</span> you approved this one request</li>
+          <li><span class="c-ok">allowed-session</span> same entry, program and client until lock</li>
+          <li><span class="c-err">denied · timeout</span> nothing was sent</li>
+          <li><span class="c-dim">listed</span> names only, never values</li>
+        </ul>
+      </div>
+    </div>
+
+    <img class="art" src="assets/agents.svg" alt="Animated diagram: an AI agent calls run_with_secret with only an entry name and a field name; Vault Invaders checks approval, the program allowlist and the rate limit and seals an audit record; the secret goes only into the child process's environment; the output comes back with the secret replaced by [REDACTED]." width="960" height="420" loading="lazy">
+
+    <div class="table-wrap">
+      <table class="matrix">
+        <thead>
+          <tr><th scope="col">Mode</th><th scope="col">Who is there</th><th scope="col">How access is granted</th><th scope="col">Reaches</th><th scope="col">Ends</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Interactive</th><td>you, vault unlocked</td><td>an approval modal for every request</td><td>any entry you approve</td><td>once, or at lock for session grants</td></tr>
+          <tr><th scope="row">Unattended</th><td>nobody</td><td>a token issued in advance</td><td>only the entries you tick, only the programs you list</td><td>1h to 30d, or when you revoke it</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-wrap">
+      <table class="matrix tools">
+        <thead>
+          <tr><th scope="col">Tool</th><th scope="col">Returns</th><th scope="col">Default</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">list_credentials</th><td>system, username, env and tag. Never secrets.</td><td class="y">on</td></tr>
+          <tr><th scope="row">run_with_secret</th><td>exit code, stdout, stderr, with the secret redacted</td><td class="y">on</td></tr>
+          <tr><th scope="row">get_secret</th><td>the raw value, to the model; interactive reveals can only be allowed once</td><td class="n">off</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="watch-only"><span class="c-warn">⚠</span> Redaction catches accidental leaks; it is not a sandbox. An allowed program can still send the secret wherever its arguments point, so your approval and the token's program allowlist are the real controls. Run unattended agents in a sandbox, and read the <a href="https://github.com/jmartinez5120/vault-invaders#threat-model" rel="noopener">threat model</a> before you turn this on.</p>
+  </section>
+
+  <!-- ============ Encryption ============ -->
+  <section class="pane p-crypto" id="crypto" aria-labelledby="crypto-t">
+    <h2 class="pane-title" id="crypto-t">ENCRYPTION</h2>
+    <div class="split">
+      <div class="lead">
+        <p class="big">Two layers of authenticated encryption under a memory-hard key.</p>
+        <p>Your master password goes through Argon2id with 256 MB of memory, which makes every guess expensive. SHAKE-256 expands the result into independent keys, and the vault is sealed twice: AES-256-GCM, then ChaCha20-Poly1305. Breaking one cipher still leaves the other.</p>
+        <p>Wrong passwords back off exponentially, entries are decrypted only when you open them, and the vault file is written with <code>0600</code> permissions. Symlinks on its path are refused.</p>
+      </div>
+      <ol class="stack" id="stack" aria-label="How the vault is encrypted, step by step">
+        <li><span class="s-k">input</span><b>master password</b></li>
+        <li><span class="s-k">kdf</span><b>Argon2id</b><span class="s-v">256 MB · memory-hard</span></li>
+        <li><span class="s-k">expand</span><b>SHAKE-256</b><span class="s-v">SHA-3 sponge</span></li>
+        <li><span class="s-k">layer 1</span><b>AES-256-GCM</b><span class="s-v">authenticated</span></li>
+        <li><span class="s-k">layer 2</span><b>ChaCha20-Poly1305</b><span class="s-v">defense in depth</span></li>
+        <li><span class="s-k">at rest</span><b>~/.vault_invaders.enc</b><span class="s-v">0600 · local only</span></li>
+      </ol>
+    </div>
+
+    <div class="table-wrap">
+      <table class="matrix">
+        <thead>
+          <tr><th scope="col">Part</th><th scope="col">Protected by</th><th scope="col">Against a quantum computer</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Vault</th><td>Argon2id → AES-256-GCM + ChaCha20-Poly1305</td><td class="y">✓ 256-bit symmetric: about 128 bits left after Grover</td></tr>
+          <tr><th scope="row">Agent state</th><td>the same, under your master password</td><td class="y">✓ same</td></tr>
+          <tr><th scope="row">Token bundles</th><td>a 256-bit key derived from the token</td><td class="y">✓ symmetric only</td></tr>
+          <tr><th scope="row">Audit log</th><td>hybrid X25519 + ML-KEM-1024 (NIST FIPS 203), hash-chained</td><td class="y">✓ stays confidential while either one holds</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">The audit log is the one part that uses public-key cryptography, so that agent processes can append records they cannot read back. Vault Invaders has not been independently audited; it is built on <code>cryptography</code> and <code>argon2-cffi</code>. See the <a href="https://github.com/jmartinez5120/vault-invaders/blob/main/SECURITY.md" rel="noopener">security policy</a>.</p>
+  </section>
+
+  <!-- ============ Features ============ -->
+  <section class="pane p-feat" id="features" aria-labelledby="features-t">
+    <h2 class="pane-title" id="features-t">WHAT ELSE IT DOES</h2>
+    <p class="big narrow">Everything a password manager needs, one key away.</p>
+
+    <ul class="features">
+      <li class="f-p"><h3><kbd>P</kbd> A clipboard that forgets</h3><p>Copied passwords clear themselves after 15 seconds, and the clipboard is wiped when the vault locks.</p></li>
+      <li class="f-info"><h3><kbd>G</kbd> Generator and strength meter</h3><p>Open the generator from any entry, or with <kbd>Ctrl</kbd>+<kbd>G</kbd> inside the add and edit form. A strength meter shows the entropy.</p></li>
+      <li class="f-warn"><h3><kbd>/</kbd> Fuzzy search, tags and favorites</h3><p>Find any entry in a few keystrokes. Tag it, star it, and badge it <span class="c-p">DEV</span>, <span class="c-warn">TEST</span> or <span class="c-err">PROD</span>.</p></li>
+      <li class="f-err"><h3><kbd>L</kbd> Locks itself</h3><p>A configurable inactivity timer counts down in the header. Agent activity never keeps the vault open.</p></li>
+      <li class="f-mag"><h3><kbd>X</kbd> Encrypted export and import</h3><p>Back up the whole vault or a single entry as an encrypted file, and bring it back on another machine.</p></li>
+      <li class="f-ok"><h3><kbd>N</kbd> Notes</h3><p>A multi-line notes editor per entry, with paste in and copy out, for recovery codes and everything else.</p></li>
+    </ul>
+
+    <div class="split themes-row">
+      <p class="big">Four themes, the same as the app. Try them here: this page uses its colors.</p>
+      <div class="theme-picker" role="radiogroup" aria-label="Page theme">
+        <button type="button" role="radio" data-set-theme="green"><i style="--s1:#39FF6A;--s2:#46DCFF;--s3:#FFD640"></i>green</button>
+        <button type="button" role="radio" data-set-theme="blue"><i style="--s1:#46DCFF;--s2:#7AA2F7;--s3:#39FF6A"></i>blue</button>
+        <button type="button" role="radio" data-set-theme="amber"><i style="--s1:#FFB000;--s2:#FFD640;--s3:#46DCFF"></i>amber</button>
+        <button type="button" role="radio" data-set-theme="red"><i style="--s1:#FF5F6D;--s2:#FFB000;--s3:#46DCFF"></i>red</button>
+      </div>
+    </div>
+
+    <p class="watch-only"><span class="c-p">⛨</span> Fully offline. No network access, no cloud, no telemetry, no account. One encrypted file on your disk, and you hold the only key.</p>
+  </section>
+
+  <!-- ============ Install ============ -->
+  <section class="pane p-ok" id="install" aria-labelledby="install-t">
+    <h2 class="pane-title" id="install-t">INSTALL</h2>
+    <p class="big narrow">Needs Python 3.10+. The installer makes a virtualenv and adds the <code>invade</code> command.</p>
+
+    <div class="term">
+      <div class="term-bar"><span></span><span></span><span></span><b>~</b></div>
+<pre><code><span class="c-dim"># install (macOS, zsh)</span>
+<span class="c-p">❯</span> git clone https://github.com/jmartinez5120/vault-invaders.git
+<span class="c-p">❯</span> cd vault-invaders &amp;&amp; bash install.sh
+
+<span class="c-dim"># launch, and create your master password</span>
+<span class="c-p">❯</span> invade
+
+<span class="c-dim"># optional: let Claude Code use it (turn on Config → [8] Agent Access first)</span>
+<span class="c-p">❯</span> claude mcp add vault-invaders -- ~/vault-invaders/.venv/bin/python ~/vault-invaders/vault_agent.py</code></pre>
+    </div>
+    <p class="note">On Linux, or for a manual install: <code>python3 -m venv .venv &amp;&amp; .venv/bin/pip install -r requirements.txt &amp;&amp; .venv/bin/python3 vault_invaders.py</code>. Releases ship with a SHA-256 checksum.</p>
+
+    <ol class="steps">
+      <li><kbd>A</kbd> Add your credentials, and press <kbd>SPACE</kbd> on <b>AGENT ACCESS</b> for the ones agents may use.</li>
+      <li><kbd>8</kbd> In Config → Agent Access, turn on Interactive mode, Unattended mode, or both.</li>
+      <li><kbd>1</kbd> When an agent asks, read the command and allow it once.</li>
+      <li><kbd>Tab</kbd> Open the AUDIT tab: every request is there, allowed or denied.</li>
+    </ol>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <p class="motto"><span class="c-p">◈</span> your secrets stay home · your agents still ship <span class="c-p">◈</span></p>
+  <p class="foot-links">
+    <a href="https://github.com/jmartinez5120/vault-invaders" rel="noopener">Source</a>
+    <a href="https://github.com/jmartinez5120/vault-invaders/blob/main/SECURITY.md" rel="noopener">Security policy</a>
+    <a href="https://github.com/jmartinez5120/vault-invaders#threat-model" rel="noopener">Threat model</a>
+  </p>
+  <p class="by">Built by <a href="../">John R. Martinez</a></p>
+</footer>
+
+<!-- Bottom keybar: the TUI's own help row, and the keys work -->
+<div class="keybar" aria-hidden="true">
+  <span><kbd>1</kbd>–<kbd>5</kbd> sections</span>
+  <span><kbd>t</kbd> theme: <b id="theme-name">green</b></span>
+  <span><kbd>g</kbd> github</span>
+  <span><kbd>y</kbd> copy install</span>
+  <span class="mode">LOCKED</span>
+</div>
+
+<script src="vault.js?v=1"></script>
+<script src="screen.js?v=1"></script>
+</body>
+</html>
