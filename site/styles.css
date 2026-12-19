@@ -522,18 +522,18 @@ html.intro .orbit-mark.power-on::after { animation: dot-power-on .95s ease-out f
 .page-hero { min-height: auto; padding: 160px clamp(20px, 5vw, 48px) 96px; }
 .page-hero .eyebrow { margin-bottom: 14px; }
 .project-index {
-  list-style: none; margin: 56px auto 0; padding: 0; width: 100%; max-width: var(--max);
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; text-align: left;
+  list-style: none; margin: 56px auto 0; padding: 0; width: 100%; max-width: calc(var(--max) - 96px);
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 20px; text-align: left;
 }
 .project-index a {
-  display: grid; gap: 6px; height: 100%; padding: 22px 24px;
+  display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 22px 24px;
   border: 1px solid var(--line); border-radius: 4px; background: var(--bg-raised); color: var(--text);
   transition: border-color .2s, transform .2s;
 }
 .project-index a:hover { border-color: var(--cyan); transform: translateY(-2px); color: var(--text); }
 .project-index strong { font-size: 1.15rem; letter-spacing: .04em; }
 .pi-kind, .pi-state { font-family: var(--mono); font-size: .66rem; letter-spacing: .12em; text-transform: uppercase; color: var(--amber); }
-.pi-state { color: var(--muted); margin-top: 8px; }
+.pi-state { color: var(--muted); margin-top: auto; padding-top: 8px; }
 .pi-desc { color: #a9bfc6; font-size: .92rem; }
 .case h3 .cmd { font-size: .8rem; margin-left: 10px; padding: 2px 8px; border: 1px solid var(--line); border-radius: 3px; vertical-align: middle; }
 .actions { display: flex; flex-wrap: wrap; gap: 14px; margin: 0; }

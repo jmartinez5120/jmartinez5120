@@ -7,7 +7,7 @@
   <meta name="description" content="Personal and open-source projects by John R. Martinez, starting with Treehouse: mission control for AI coding agents across git worktrees.">
   <meta name="theme-color" content="#0b0d10">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=23">
+  <link rel="stylesheet" href="styles.css?v=24">
 </head>
 <body class="subpage">
 
@@ -26,6 +26,10 @@
     <li><a href="#th-why">Why</a></li>
     <li><a href="#th-architecture">Architecture</a></li>
     <li><a href="#th-repo">Repository</a></li>
+    <li><a href="#vault-invaders">Vault Invaders</a></li>
+    <li><a href="#vi-why">Why</a></li>
+    <li><a href="#vi-architecture">Architecture</a></li>
+    <li><a href="#vi-repo">Repository</a></li>
   </ul>
 </nav>
 
@@ -40,6 +44,14 @@
         <span class="pi-kind">Open source · Go</span>
         <strong>Treehouse</strong>
         <span class="pi-desc">Mission control for AI coding agents across git worktrees.</span>
+        <span class="pi-state"><span class="glow-dot" aria-hidden="true"></span> active</span>
+      </a>
+    </li>
+    <li>
+      <a href="#vault-invaders">
+        <span class="pi-kind">Open source · Python</span>
+        <strong>Vault Invaders</strong>
+        <span class="pi-desc">Offline terminal password vault that lets AI agents use a secret without seeing it.</span>
         <span class="pi-state"><span class="glow-dot" aria-hidden="true"></span> active</span>
       </a>
     </li>
@@ -182,6 +194,125 @@
         <li><a href="https://github.com/jmartinez5120/treehouse/tree/main/design" rel="noopener">design/*.dc.html</a><span>screen mockups the TUI was built from</span></li>
         <li><a href="https://github.com/jmartinez5120/treehouse/blob/main/internal/event/event.go" rel="noopener">internal/event/event.go</a><span>the event record</span></li>
         <li><a href="treehouse/">liminalorbit.com/treehouse</a><span>product page: features, agents, install</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ Vault Invaders ============ -->
+  <section id="vault-invaders">
+    <article class="case">
+      <header>
+        <p class="class">Security · AI Agent Credentials</p>
+        <h3>Vault Invaders <code class="cmd">invade</code></h3>
+        <p class="state">Open source · Python · macOS &amp; Linux · Apr – Dec 2026</p>
+      </header>
+      <p class="overview">An offline password vault for the terminal, with an arcade-style UI and layered encryption, that also gives AI agents a safe way to use credentials: <strong>an agent runs a command with the secret instead of reading it</strong>, and gets back the output with the secret redacted.</p>
+      <p class="actions">
+        <a class="btn" href="https://github.com/jmartinez5120/vault-invaders" rel="noopener">Source on GitHub →</a>
+        <a class="btn ghost" href="https://github.com/jmartinez5120/vault-invaders#agent-access" rel="noopener">Agent Access docs</a>
+      </p>
+    </article>
+  </section>
+
+  <!-- ============ Vault Invaders: Why ============ -->
+  <section id="vi-why">
+    <p class="eyebrow">// vault_invaders · why_i_built_it</p>
+    <h2>Why I Built It</h2>
+    <div class="why-grid">
+      <div class="prose">
+        <p class="lede">An agent needs what a password does, not the password itself.</p>
+        <p>Vault Invaders started in April as a small vault for my own credentials: no cloud, no browser extension, one encrypted file, in the terminal where I already work. The space-shooter look is there because a password manager doesn't have to be grim.</p>
+        <p>Then AI agents became part of my daily work, and they needed credentials too: a staging database, a cloud CLI, an API key. The usual way is to paste the secret into the chat, where it stays in the model's context, its logs and its transcripts.</p>
+        <p>So in December I added <strong>Agent Access</strong>: a local MCP server that lets an agent run a command <em>with</em> a secret rather than read it. I approve each request at the keyboard, or issue a token scoped to the entries and programs I choose, and every request lands in an audit log the agent can write to but never read.</p>
+      </div>
+      <dl class="facts stacked">
+        <div><dt>Design first</dt><dd>A <a href="https://github.com/jmartinez5120/vault-invaders/blob/main/docs/superpowers/specs/2026-12-12-agent-access-design.md" rel="noopener">design doc</a> and an <a href="https://github.com/jmartinez5120/vault-invaders/blob/main/docs/superpowers/plans/2026-12-12-agent-access.md" rel="noopener">implementation plan</a> came before the agent code: threat model, the two modes and the tool contracts.</dd></div>
+        <div><dt>Built with agents</dt><dd>63 of 65 commits co-authored with Claude Code, with 351 tests behind the agent side.</dd></div>
+        <div><dt>Honest about limits</dt><dd>Pre-1.0 and not independently audited, and the README says so up front. It also recommends keeping <code>PROD</code> credentials away from agents entirely.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- ============ Vault Invaders: Architecture ============ -->
+  <section id="vi-architecture">
+    <p class="eyebrow">// vault_invaders · architecture</p>
+    <h2>Architecture</h2>
+    <p class="lede">The secret travels from the vault into a child process's environment and nowhere else. The agent sees an entry name, a field name and the redacted result.</p>
+    <figure class="diagram wide"><svg viewBox="0 0 900 290" role="img" aria-labelledby="t-vi d-vi"><title id="t-vi">Vault Invaders Agent Access architecture</title><desc id="d-vi">An AI agent calls vault_agent.py, a local MCP server over stdio. In interactive mode the request goes over agent.sock to the unlocked TUI, where you approve it; in unattended mode a scoped, expiring token decrypts a bundle holding only its entries. Either way the request passes a gate of program allowlist, rate limit and approval, the secret goes only into a child process's environment, the output returns to the agent with the secret replaced by [REDACTED], and every request is sealed into an audit log with X25519 and ML-KEM-1024.</desc><path d="M150,110 L320,110" class="l"/><path d="M320,110 L480,70" class="l"/><path d="M320,110 L480,180" class="l"/><path d="M150,250 L320,250" class="l"/><path d="M320,250 L480,180" class="l"/><path d="M480,70 L630,145" class="l"/><path d="M480,180 L630,145" class="l"/><path d="M630,145 L760,110" class="l"/><path d="M630,145 L760,250" class="l"/><path d="M760,110 C760,0 150,0 150,110" class="l dash"/><circle cx="150" cy="110" r="6" class="n"/><circle cx="150" cy="250" r="6" class="n"/><circle cx="320" cy="110" r="6" class="n"/><g class="db" transform="translate(320,250)"><path d="M-8,-7 V7 A8,3 0 0 0 8,7 V-7 Z" class="n"/><ellipse cx="0" cy="-7" rx="8" ry="3" class="n"/><path d="M-8,0 A8,3 0 0 0 8,0" class="n" fill="none"/></g><circle cx="480" cy="70" r="6" class="n"/><circle cx="480" cy="180" r="6" class="n"/><rect x="608" y="131" width="44" height="28" rx="3" class="n"/><text x="630" y="148.5" text-anchor="middle" class="hl">gate</text><circle cx="760" cy="110" r="6" class="n"/><g class="db" transform="translate(760,250)"><path d="M-8,-7 V7 A8,3 0 0 0 8,7 V-7 Z" class="n"/><ellipse cx="0" cy="-7" rx="8" ry="3" class="n"/><path d="M-8,0 A8,3 0 0 0 8,0" class="n" fill="none"/></g><text x="136" y="108" text-anchor="end">ai agent</text><text x="136" y="122" text-anchor="end">claude code · mcp</text><text x="136" y="248" text-anchor="end">you</text><text x="136" y="262" text-anchor="end">master password</text><text x="332" y="134" text-anchor="end">vault_agent.py</text><text x="332" y="148" text-anchor="end">stdio · no port</text><text x="320" y="273" text-anchor="middle">vault.enc</text><text x="320" y="286" text-anchor="middle">argon2id · aes-gcm · chacha20</text><text x="480" y="46" text-anchor="middle">token bundle</text><text x="480" y="58" text-anchor="middle">scoped · expiring</text><text x="480" y="210" text-anchor="middle">agent.sock</text><text x="480" y="224" text-anchor="middle">approved in tui</text><text x="670" y="148" text-anchor="start">allowlist · rate limit</text><text x="670" y="162" text-anchor="start">approval</text><text x="774" y="108" text-anchor="start">child process</text><text x="774" y="122" text-anchor="start">secret in env only</text><text x="774" y="248" text-anchor="start">audit.log</text><text x="774" y="262" text-anchor="start">x25519+ml-kem-1024</text><text x="455" y="16" text-anchor="middle">exit code · output with [REDACTED]</text><circle r="3.6" class="d" opacity="0"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.020;0.081;1" path="M150,250 L320,250"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.020;0.081"/></circle><circle r="3.6" class="d" opacity="0"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.084;0.145;1" path="M320,250 L480,180"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.084;0.145"/></circle><circle r="3.6" class="d" opacity="0"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.149;0.210;1" path="M150,110 L320,110"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.149;0.210"/></circle><circle r="3.6" class="d" opacity="0"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.213;0.274;1" path="M320,110 L480,180"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.213;0.274"/></circle><circle r="3.6" class="d" opacity="0"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.277;0.338;1" path="M480,180 L630,145"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.277;0.338"/></circle><circle r="3.6" class="d" opacity="0"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.341;0.403;1" path="M630,145 L760,110"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.341;0.403"/></circle><circle r="3.6" class="d" opacity="0"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.406;0.467;1" path="M760,110 C760,0 150,0 150,110"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.406;0.467"/></circle><circle r="3.6" class="d" opacity="0"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.470;0.531;1" path="M630,145 L760,250"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.470;0.531"/></circle><circle r="3.6" class="d" opacity="0"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.534;0.595;1" path="M150,110 L320,110"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.534;0.595"/></circle><circle r="3.6" class="d" opacity="0"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.599;0.660;1" path="M320,110 L480,70"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.599;0.660"/></circle><circle r="3.6" class="d" opacity="0"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.663;0.724;1" path="M480,70 L630,145"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.663;0.724"/></circle><circle r="3.6" class="d" opacity="0"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.727;0.788;1" path="M630,145 L760,110"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.727;0.788"/></circle><circle r="3.6" class="d" opacity="0"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.791;0.853;1" path="M760,110 C760,0 150,0 150,110"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.791;0.853"/></circle><circle r="3.6" class="d" opacity="0"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.856;0.917;1" path="M630,145 L760,250"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.856;0.917"/></circle></svg></figure>
+
+    <div class="patterns">
+      <article class="pattern">
+        <div><h3>Two ciphers, one key schedule</h3><p class="where">vault_invaders.py</p></div>
+        <dl>
+          <div><dt>Constraint</dt><dd>The whole vault is one file on disk. A flaw in one cipher shouldn't expose it.</dd></div>
+          <div><dt>Decision</dt><dd>Argon2id (256 MB, 4 passes) stretches the master password, SHAKE-256 expands it into two keys, and the data is sealed with AES-256-GCM and then ChaCha20-Poly1305. While unlocked, entries stay encrypted under a random session key held in locked memory and are decrypted one at a time.</dd></div>
+          <div><dt>Trade-off</dt><dd>A deliberately slow unlock and twice the encryption work, on a file small enough that only the unlock is noticeable.</dd></div>
+        </dl>
+      </article>
+      <article class="pattern">
+        <div><h3>Secrets go into the process, not the prompt</h3><p class="where">vi_agent/runner.py</p></div>
+        <dl>
+          <div><dt>Constraint</dt><dd>The agent needs the effect of a password (a <code>psql</code> session, an <code>aws</code> call), not its value.</dd></div>
+          <div><dt>Decision</dt><dd><code>run_with_secret</code> takes an argv list, never a shell string, and maps environment variables to field names such as <code>{"PGPASSWORD": "password"}</code>. The value is set only in the child's environment, and the output comes back with every plain, base64 and URL-encoded copy replaced by <code>[REDACTED]</code>.</dd></div>
+          <div><dt>Trade-off</dt><dd>Redaction catches accidents only: an allowed program can still send a secret wherever its arguments point. So approval and the program allowlist are the real controls, and the docs say so.</dd></div>
+        </dl>
+      </article>
+      <article class="pattern">
+        <div><h3>Two ways to say yes</h3><p class="where">vi_agent/ipc.py · vi_agent/bundle.py</p></div>
+        <dl>
+          <div><dt>Constraint</dt><dd>Sometimes I'm at the keyboard; sometimes the agent runs while I'm away.</dd></div>
+          <div><dt>Decision</dt><dd>Interactive: the MCP process asks the unlocked TUI over a Unix socket (length-prefixed JSON, every client treated as untrusted), and an approval modal offers allow once, allow for session, deny or lock. Unattended: a token decrypts a bundle holding only the entries it covers, with its own expiry, program allowlist and rate limit, and it can be edited or revoked later.</dd></div>
+          <div><dt>Trade-off</dt><dd>A token plus a copy of its bundle decrypts offline, which is why tokens are scoped, expiring and revocable, and why the README's threat model spells that out.</dd></div>
+        </dl>
+      </article>
+      <article class="pattern">
+        <div><h3>An audit log agents can write but not read</h3><p class="where">vi_agent/audit.py</p></div>
+        <dl>
+          <div><dt>Constraint</dt><dd>The agent's process has to record what it did, but the history names entries and commands, so it must not be able to read it back.</dd></div>
+          <div><dt>Decision</dt><dd>Each record is sealed to a public key with an ephemeral X25519 exchange and an ML-KEM-1024 encapsulation, both fed through HKDF, and each line carries the SHA-256 of the line before. Only the unlocked TUI holds the private key.</dd></div>
+          <div><dt>Trade-off</dt><dd>Bigger keys and records. It is the one place that needs public-key cryptography, so it is the one place hedged against a future quantum computer: a record stays private as long as either algorithm holds.</dd></div>
+        </dl>
+      </article>
+      <article class="pattern">
+        <div><h3>An approval you can actually read</h3><p class="where">vault_invaders.py · vi_agent/allowlist.py</p></div>
+        <dl>
+          <div><dt>Constraint</dt><dd>An approval prompt is only as good as what it shows. Long commands and look-alike characters can hide what will run.</dd></div>
+          <div><dt>Decision</dt><dd>The modal shows the client, pid, entry, fields, resolved program and full command. Anything outside plain ASCII is shown escaped (<code>\uff58</code>), and when a command is cut off, Allow stays disabled until you open the full view with <kbd>V</kbd>. Shells and interpreters are blocked unless you list one yourself.</dd></div>
+          <div><dt>Trade-off</dt><dd>An extra keypress on long commands, and a little friction before running <code>bash</code>, both on purpose.</dd></div>
+        </dl>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ Vault Invaders: Repository ============ -->
+  <section id="vi-repo">
+    <p class="eyebrow">// vault_invaders · repository</p>
+    <h2>Inside the Repo</h2>
+    <p class="lede">About 7,100 lines of Python: the TUI in one file on the standard library's <code>curses</code>, and the agent side in a small package. Three pinned runtime dependencies: <code>cryptography</code>, <code>argon2-cffi</code> and <code>mcp</code>.</p>
+
+    <table class="repo-map">
+      <thead><tr><th>Module</th><th>Lines</th><th>Responsibility</th></tr></thead>
+      <tbody>
+        <tr><td><a href="https://github.com/jmartinez5120/vault-invaders/blob/main/vault_invaders.py" rel="noopener">vault_invaders.py</a></td><td>5,001</td><td>The TUI and the vault: encryption, entries, generator, themes, settings, the Agent Access screens, the approval modal and the AUDIT tab.</td></tr>
+        <tr><td><a href="https://github.com/jmartinez5120/vault-invaders/blob/main/vi_agent/ipc.py" rel="noopener">vi_agent/ipc.py</a></td><td>506</td><td>The Unix socket between the unlocked TUI and the MCP process.</td></tr>
+        <tr><td><a href="https://github.com/jmartinez5120/vault-invaders/blob/main/vi_agent/audit.py" rel="noopener">vi_agent/audit.py</a></td><td>445</td><td>The sealed, hash-chained audit log, hybrid X25519 + ML-KEM-1024.</td></tr>
+        <tr><td><a href="https://github.com/jmartinez5120/vault-invaders/blob/main/vi_agent/server.py" rel="noopener">vi_agent/server.py</a></td><td>434</td><td>The MCP stdio server: <code>list_credentials</code>, <code>run_with_secret</code> and, only when raw reveal is on, <code>get_secret</code>.</td></tr>
+        <tr><td><a href="https://github.com/jmartinez5120/vault-invaders/blob/main/vi_agent/tokens.py" rel="noopener">vi_agent/tokens.py</a></td><td>202</td><td>Issuing, editing in place and revoking tokens.</td></tr>
+        <tr><td><a href="https://github.com/jmartinez5120/vault-invaders/blob/main/vi_agent/bundle.py" rel="noopener">vi_agent/bundle.py</a></td><td>190</td><td>Token-keyed encrypted bundles holding only a token's entries.</td></tr>
+        <tr><td><a href="https://github.com/jmartinez5120/vault-invaders/blob/main/vi_agent/runner.py" rel="noopener">vi_agent/runner.py</a></td><td>142</td><td>Runs the child with secrets in its environment and redacts the output.</td></tr>
+        <tr><td><a href="https://github.com/jmartinez5120/vault-invaders/tree/main/vi_agent" rel="noopener">allowlist · entries · ratelimit · paths</a></td><td>191</td><td>Program resolution, entry lookup that returns only public fields, a sliding-window rate limit, and safe file writes.</td></tr>
+        <tr><td><a href="https://github.com/jmartinez5120/vault-invaders/tree/main/tests" rel="noopener">tests/</a></td><td>4,332</td><td>351 tests, isolated from the real vault through <code>VAULT_INVADERS_HOME</code>.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="refs">
+      <h3 class="sub">References</h3>
+      <ul>
+        <li><a href="https://github.com/jmartinez5120/vault-invaders" rel="noopener">github.com/jmartinez5120/vault-invaders</a><span>source, README, install and keys</span></li>
+        <li><a href="https://github.com/jmartinez5120/vault-invaders#threat-model" rel="noopener">README: Threat model</a><span>what Agent Access does and doesn't protect against</span></li>
+        <li><a href="https://github.com/jmartinez5120/vault-invaders/blob/main/docs/superpowers/specs/2026-12-12-agent-access-design.md" rel="noopener">agent-access-design.md</a><span>design: threat model, modes, tool contracts</span></li>
+        <li><a href="https://github.com/jmartinez5120/vault-invaders/blob/main/vi_agent/audit.py" rel="noopener">vi_agent/audit.py</a><span>the audit record format and key layout</span></li>
+        <li><a href="https://github.com/jmartinez5120/vault-invaders/blob/main/SECURITY.md" rel="noopener">SECURITY.md</a><span>how to report a vulnerability</span></li>
       </ul>
     </div>
   </section>
