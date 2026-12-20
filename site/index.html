@@ -7,7 +7,7 @@
   <meta name="description" content="John R. Martinez: Software & Systems Engineer. Distributed systems, mission-critical identity infrastructure, and AI.">
   <meta name="theme-color" content="#0b0d10">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=24">
+  <link rel="stylesheet" href="styles.css?v=25">
   <!-- Arm the loading intro before first paint (skipped for reduced-motion users). -->
   <script>
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -41,6 +41,7 @@
     <li><a href="#experience">Experience</a></li>
     <li><a href="#work">Architecture</a></li>
     <li><a href="#projects">Projects</a></li>
+    <li><a href="#open-source">Open Source</a></li>
     <li><a href="#research">Research</a></li>
     <li><a href="#principles">Principles</a></li>
   </ul>
@@ -323,8 +324,33 @@
       </dl>
     </article>
 
-    <p class="actions more"><a class="btn" href="projects.html">Open-source &amp; personal projects: Treehouse, Vault Invaders and more →</a></p>
+  </section>
 
+  <!-- ============ Open Source ============ -->
+  <section id="open-source">
+    <p class="eyebrow">// open_source</p>
+    <h2>Open Source</h2>
+    <ul class="oss-list">
+      <li>
+        <p class="pi-kind">Go · terminal UI</p>
+        <h3>Treehouse</h3>
+        <p class="pi-desc">Mission control for AI coding agents across git worktrees: see every agent, branch and waiting prompt in one screen.</p>
+        <p class="actions">
+          <a class="btn" href="treehouse/">Project page</a>
+          <a class="btn ghost" href="https://github.com/jmartinez5120/treehouse" rel="noopener">GitHub repo</a>
+        </p>
+      </li>
+      <li>
+        <p class="pi-kind">Python · terminal UI</p>
+        <h3>Vault Invaders</h3>
+        <p class="pi-desc">An offline terminal password vault that lets AI agents use a secret without ever seeing it.</p>
+        <p class="actions">
+          <a class="btn" href="vault-invaders/">Project page</a>
+          <a class="btn ghost" href="https://github.com/jmartinez5120/vault-invaders" rel="noopener">GitHub repo</a>
+        </p>
+      </li>
+    </ul>
+    <p class="oss-more">How they're built, and why: <a href="projects.html">architecture and design notes</a>.</p>
   </section>
 
   <!-- ============ Research ============ -->

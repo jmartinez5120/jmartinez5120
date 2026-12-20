@@ -538,6 +538,23 @@ html.intro .orbit-mark.power-on::after { animation: dot-power-on .95s ease-out f
 .case h3 .cmd { font-size: .8rem; margin-left: 10px; padding: 2px 8px; border: 1px solid var(--line); border-radius: 3px; vertical-align: middle; }
 .actions { display: flex; flex-wrap: wrap; gap: 14px; margin: 0; }
 .actions.more { margin: 8px 0 0; }
+
+/* ---------- Open source (index.html) ---------- */
+.oss-list {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 20px;
+}
+.oss-list li {
+  display: flex; flex-direction: column; gap: 10px; padding: 26px 28px;
+  border: 1px solid var(--line); border-radius: 4px; background: var(--bg-raised);
+}
+.oss-list h3 { margin: 0; font-size: 1.35rem; letter-spacing: .04em; }
+.oss-list .pi-kind, .oss-list .pi-desc { margin: 0; }
+.oss-list .pi-desc { max-width: 52ch; }
+.oss-list .actions { margin-top: auto; padding-top: 10px; }
+.btn.ghost { border-color: var(--line); color: var(--text); }
+.btn.ghost:hover { border-color: var(--cyan); background: transparent; color: var(--cyan); }
+.oss-more { margin: 22px 0 0; color: var(--muted); }
 .btn {
   display: inline-block; padding: 9px 18px; border: 1px solid var(--cyan); border-radius: 3px;
   font-family: var(--mono); font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; color: var(--cyan);
